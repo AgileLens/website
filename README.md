@@ -56,6 +56,35 @@ portfolio_data.csv            # Source data for portfolio projects
 | `/portfolio/[slug]` | Individual project page with image carousel, video, credits, and press |
 | `/team` | Team bios and headshots |
 | `/contact` | Contact information and inquiry form |
+| `/saved-lab` | Saved Lab YouTube information (local review draft) |
+| `/saved-lab/privacy` | Saved Lab privacy notice (local review draft) |
+| `/saved-lab/terms` | Saved Lab terms (local review draft) |
+
+### Saved Lab review draft
+
+The Saved Lab routes are static informational pages under `src/app/saved-lab/`.
+They use the existing site theme, navigation and footer and contain no account
+connection flow, saved research records or credentials. Copy is based on the
+2026-11-03 Saved Lab OAuth pages draft in the canonical knowledge base.
+
+Keep this draft local until Alex approves the policy wording and publication.
+Pushing a branch can create a public Vercel preview. Google OAuth production
+configuration must wait for the approved pages and data-handling review.
+
+Local review:
+
+```bash
+npm ci --ignore-scripts --cache .npm-cache.local
+npm run build
+npm exec -- eslint --no-config-lookup --config node_modules/eslint-config-next/dist/core-web-vitals.js src/app/saved-lab
+npm run dev -- --hostname 127.0.0.1 --port 3217
+```
+
+Open `http://127.0.0.1:3217/saved-lab` and follow the Privacy and Terms links.
+The scoped lint command uses the installed Next.js rules because this repository
+does not currently contain an ESLint flat configuration.
+`next dev` can update the generated `next-env.d.ts`; exclude that generated
+change from the content commit.
 
 ---
 
