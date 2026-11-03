@@ -41,6 +41,10 @@ the policy statements and the parent resolves the data-handling review gates.
   Linked verified [Vercel privacy](https://vercel.com/legal/privacy-notice) and
   [Google privacy](https://policies.google.com/privacy) pages. No unverified
   Fontshare policy link or no-cookies/logging claim was added.
+- [x] Aligned all three public pages and descriptions with the restricted-pilot
+  copy on 2026-11-03: private local metadata snapshot, disabled analysis paths,
+  fresh replacement, 28-day expiry, hourly maintenance, authorization-failure purge
+  and offline deletion. Kept `Draft reviewed` pending approval.
 
 ## Failed Approaches (DO NOT RETRY)
 
@@ -51,14 +55,15 @@ the policy statements and the parent resolves the data-handling review gates.
 
 ## Next Up
 
-- [ ] Parent browser review of policy pages, mobile layouts and navigation.
+- [ ] Parent verifies the pilot implementation against the published-copy draft.
+- [ ] Parent final browser review of all pages, mobile layouts and navigation.
 - [ ] Resolve policy review gates and receive Alex's publication approval.
 
 ## Needs Human Input
 
-- Policy wording, operator attribution, publication date, retention/deletion
-  handling, optional analysis, authorized readers and site visitor disclosures
-  require review. The canonical copy draft holds the detailed review gates.
+- Restricted-pilot wording, implementation evidence, operator attribution,
+  publication date and policy acceptance require review. The canonical copy draft
+  holds the detailed review gates. Publication remains unauthorized.
 
 ## Test Status
 
@@ -71,3 +76,6 @@ the policy statements and the parent resolves the data-handling review gates.
 - Existing build warning: Node `module.register()` deprecation occurs in both
   baseline and modified builds.
 - Parent visual review: homepage passed; policy/mobile review pending.
+- Restricted-pilot copy revision: final build and scoped lint passed. All 19
+  intended public paragraphs match the canonical draft in both static HTML and
+  localhost responses. Internal review gates remain excluded.

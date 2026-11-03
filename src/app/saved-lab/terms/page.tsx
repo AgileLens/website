@@ -3,7 +3,7 @@ import { SavedLabLink } from '../_components';
 
 export const metadata: Metadata = {
   title: 'Saved Lab YouTube Terms | Agile Lens',
-  description: 'Terms for the personal and internal research use of Saved Lab YouTube, including authorized access and links to YouTube terms.',
+  description: 'Terms for the restricted Saved Lab YouTube pilot, including authorized access to its private metadata collection and links to YouTube terms.',
 };
 
 export default function SavedLabTermsPage() {
@@ -16,8 +16,8 @@ export default function SavedLabTermsPage() {
       <div className="mt-12 space-y-7 text-base leading-8 text-text/80">
         <p>
           Saved Lab YouTube is operated by Alex Coulombe at Agile Lens for the account owner&apos;s
-          personal and internal research. It has no public signup, payment or subscription. Only the
-          owner and people or agents expressly authorized by the owner may use the research collection.
+          personal and internal research. It has no public signup, payment or subscription. The
+          current pilot is restricted to the owner&apos;s @ibrews channel and its private metadata collection.
         </p>
         <p>
           Use the tool only with an account you own or are authorized to access, and only for research
@@ -31,9 +31,9 @@ export default function SavedLabTermsPage() {
           <SavedLabLink href="https://developers.google.com/youtube/terms/api-services-terms-of-service">YouTube API Services Terms of Service</SavedLabLink>.
         </p>
         <p>
-          Research notes and machine-generated summaries may be incomplete or incorrect. Check
-          original sources before relying on them. Availability, complete collection coverage and
-          uninterrupted operation are not guaranteed. Features may change or stop.
+          The reference snapshot may be incomplete or become outdated. Check YouTube for the
+          current source information. Availability, complete collection coverage and uninterrupted
+          operation are not guaranteed. Features may change or stop.
         </p>
         <p>Questions: <SavedLabLink href="mailto:alex@agilelens.com">alex@agilelens.com</SavedLabLink>.</p>
       </div>

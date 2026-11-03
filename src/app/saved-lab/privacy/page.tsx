@@ -3,7 +3,7 @@ import { PolicySection, SavedLabLink } from '../_components';
 
 export const metadata: Metadata = {
   title: 'Saved Lab YouTube Privacy | Agile Lens',
-  description: 'How Saved Lab YouTube accesses, stores and uses research data, including optional analysis, deletion requests and revoking Google access.',
+  description: 'How the restricted Saved Lab YouTube pilot accesses and stores its private metadata snapshot, including expiry, deletion requests and revoking Google access.',
 };
 
 export default function SavedLabPrivacyPage() {
@@ -31,8 +31,10 @@ export default function SavedLabPrivacyPage() {
         <PolicySection title="Access and purpose">
           <p>
             Saved Lab YouTube uses YouTube API Services with the owner&apos;s authorization to collect
-            research references from liked videos and the Deep Dive playlist. The only requested Google
-            permission is <SavedLabLink href="https://developers.google.com/youtube/data/reference/rest">youtube.readonly</SavedLabLink>.
+            a private reference snapshot from liked videos and the playlist titled{' '}
+            <strong className="font-semibold text-text">Deep Dive</strong>. This privacy notice
+            describes that restricted pilot. The only requested Google permission is{' '}
+            <SavedLabLink href="https://developers.google.com/youtube/data/reference/rest">youtube.readonly</SavedLabLink>.
             Before synchronizing, the collector checks that the authorized channel is @ibrews.
           </p>
         </PolicySection>
@@ -43,42 +45,43 @@ export default function SavedLabPrivacyPage() {
             the selected lists. It stores channel ID, handle and title; playlist IDs; video IDs and
             links; list membership and addition dates; video titles, creator/channel names,
             publication dates, durations, description excerpts and links. It also stores
-            synchronization times, processing status and research decisions. These records can reveal
+            synchronization times and collection status. These records can reveal
             which videos the owner liked or selected for closer reading.
           </p>
         </PolicySection>
 
         <PolicySection title="Storage and access">
           <p>
-            The collector stores records in local files. Records, generated notes and experiment
-            references can be copied into Agile Lens&apos;s private shared knowledge base, its
-            repository history, fleet checkouts and backups. People and software agents with access
-            to those systems can read those records. OAuth client credentials and the refresh token
-            are stored separately on the collection host in a file restricted to that host account.
-            They are not included in research notes or the public pages.
+            Pilot metadata stays in a private local cache on the collection computer, accessible
+            to the owner and expressly authorized operators of that computer. It is not imported
+            into the shared knowledge base, repository history or the public website. OAuth client
+            credentials and the refresh token are stored separately in a file restricted to the
+            collection computer&apos;s operating-system account.
           </p>
         </PolicySection>
 
-        <PolicySection title="Optional analysis">
+        <PolicySection title="Analysis boundary">
           <p>
-            A separate brief step can send a video&apos;s title, description, description links and
-            available transcript text to Google Gemini to generate a research summary and suggested
-            category. Owner-directed research assistants, including OpenAI Codex and Anthropic
-            Claude, may also process selected video context and research notes. The owner chooses
-            whether to run these analysis steps. Synchronization itself makes no model call. OAuth
-            credentials are excluded from the analysis inputs. The selection of a video for analysis
-            can itself reveal the owner&apos;s interests.
+            This pilot does not retrieve transcripts, create research briefs, feed an experiment
+            queue, or send YouTube records or credentials to AI services. Any future YouTube analysis
+            feature requires a separate scope review and updated disclosures before it is enabled.
           </p>
         </PolicySection>
 
         <PolicySection title="Retention and deletion">
           <p>
-            The current tools have no automated expiry or deletion schedule. To request deletion
-            of stored YouTube research data, email{' '}
+            Each successful fresh synchronization replaces the previous metadata snapshot. Cached
+            metadata expires after 28 days; scheduled maintenance checks for expired data hourly.
+            A temporary connection failure can leave an unexpired snapshot available until it is
+            replaced or expires.
+          </p>
+          <p>
+            To request deletion, email{' '}
             <SavedLabLink href="mailto:alex@agilelens.com">alex@agilelens.com</SavedLabLink>.
-            Deletion is handled manually. Removing a working file does not automatically remove
-            copies in repository history, other checkouts or backups. Those copies need separate
-            review and handling. Deleting Saved Lab records does not delete or change data held by YouTube.
+            The operator will delete the pilot&apos;s stored YouTube metadata as soon as possible and
+            within seven calendar days. The deletion operation works without a connection to Google
+            and disables further collection until the owner authorizes a new connection. Deleting
+            Saved Lab records does not delete or change data held by YouTube.
           </p>
         </PolicySection>
 
@@ -86,8 +89,10 @@ export default function SavedLabPrivacyPage() {
           <p>
             The owner can revoke Saved Lab YouTube&apos;s access through{' '}
             <SavedLabLink href="https://security.google.com/settings/security/permissions">Google account permissions</SavedLabLink>.
-            Revocation stops further authorized access; the current tool does not automatically
-            erase previously stored copies. Contact the operator to arrange their removal.
+            Revocation stops further authorized access. The collector removes the metadata cache
+            when Google reports that its authorization is no longer valid. Revocation may not be
+            detected immediately; the expiry schedule still applies. Contact the operator to
+            request deletion without waiting for the next authorization check.
           </p>
         </PolicySection>
 

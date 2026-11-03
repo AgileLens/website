@@ -3,7 +3,7 @@ import { SavedLabLink } from './_components';
 
 export const metadata: Metadata = {
   title: 'Saved Lab YouTube | Agile Lens',
-  description: 'A personal research tool for turning saved YouTube videos into research references and small experiments. Learn about its access and data practices.',
+  description: 'A personal research pilot that collects a private, temporary reference list of saved YouTube videos. Learn about its access and data practices.',
 };
 
 export default function SavedLabPage() {
@@ -13,15 +13,15 @@ export default function SavedLabPage() {
       <h1 className="mb-7 text-4xl font-bold leading-tight tracking-tight sm:text-6xl">Saved Lab YouTube</h1>
       <p className="max-w-2xl text-xl leading-9 text-text/90 sm:text-2xl sm:leading-10">
         Saved Lab YouTube is a personal research tool operated by Alex Coulombe at Agile Lens.
-        It helps turn saved videos into research references and small experiments.
+        Its current pilot collects a private, temporary reference list of saved videos.
       </p>
 
       <div className="mt-10 space-y-7 text-base leading-8 text-text/80">
         <p>
           With the owner&apos;s permission, the tool uses YouTube API Services to read the @ibrews
-          channel&apos;s liked videos and its <strong className="font-semibold text-text">Deep Dive</strong> playlist.
-          Likes become review suggestions; videos selected for Deep Dive enter a closer research
-          queue. Optional analysis can produce summaries and research notes for the owner.
+          channel&apos;s liked videos and its <strong className="font-semibold text-text">Deep Dive</strong>{' '}playlist.
+          It keeps a local metadata snapshot on the owner&apos;s collection computer. This pilot
+          does not fetch transcripts, generate summaries or send YouTube records to AI services.
         </p>
         <div className="border-l-2 border-pink bg-surface px-6 py-5">
           <p>
@@ -32,8 +32,8 @@ export default function SavedLabPage() {
           </p>
         </div>
         <p>
-          This site explains the tool and its data practices. The research collection is kept
-          in the owner&apos;s research systems and is not displayed on this site.
+          This site explains the tool and its data practices. The private collection is not
+          displayed on this site.
         </p>
       </div>
 
