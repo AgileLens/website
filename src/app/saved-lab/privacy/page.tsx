@@ -12,7 +12,7 @@ export default function SavedLabPrivacyPage() {
       <p className="mb-4 text-xs font-bold uppercase tracking-widest text-muted">Privacy notice</p>
       <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl">Saved Lab YouTube privacy</h1>
       <p className="mt-6 text-sm leading-7 text-muted">
-        Draft reviewed: <time dateTime="2026-11-03">2026-11-03</time>. Operator and privacy contact:
+        Effective: <time dateTime="2026-11-03">2026-11-03</time>. Operator and privacy contact:
         Alex Coulombe at Agile Lens, <SavedLabLink href="mailto:alex@agilelens.com">alex@agilelens.com</SavedLabLink>.
       </p>
 

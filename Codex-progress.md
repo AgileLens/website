@@ -2,9 +2,10 @@
 
 ## Current Status
 
-Local-only review draft on `codex/saved-lab-policy-draft`. Do not push, deploy,
-open a public pull request or enable Google OAuth production before Alex approves
-the policy statements and the parent resolves the data-handling review gates.
+Alex approved publication of the three prepared pages and accepted the pilot
+terms on November 3, 2026. The parent verified the restricted collector with 42
+passing tests on Sam and installed its hourly cleanup job. Publication is authorized
+and proceeding through Git; live production verification is the remaining gate.
 
 ## Preflight
 
@@ -55,15 +56,15 @@ the policy statements and the parent resolves the data-handling review gates.
 
 ## Next Up
 
-- [ ] Parent verifies the pilot implementation against the published-copy draft.
-- [ ] Parent final browser review of all pages, mobile layouts and navigation.
-- [ ] Resolve policy review gates and receive Alex's publication approval.
+- [x] Parent verified the pilot implementation against the public copy.
+- [x] Parent reviewed the desktop overview/privacy pages and navigation; mobile-specific QA was not part of this bounded setup.
+- [x] Alex explicitly approved pages and pilot terms.
+- [ ] Verify all three production URLs after the Git deployment.
 
 ## Needs Human Input
 
-- Restricted-pilot wording, implementation evidence, operator attribution,
-  publication date and policy acceptance require review. The canonical copy draft
-  holds the detailed review gates. Publication remains unauthorized.
+- Publication and pilot terms are approved. The separate Google account consent
+  remains an owner action after the production configuration is complete.
 
 ## Test Status
 
@@ -75,7 +76,9 @@ the policy statements and the parent resolves the data-handling review gates.
 - HTML/HTTP checks: passed for all three routes and static exports.
 - Existing build warning: Node `module.register()` deprecation occurs in both
   baseline and modified builds.
-- Parent visual review: homepage passed; policy/mobile review pending.
+- Parent visual review: overview and privacy pages passed. No mobile-specific acceptance claim.
 - Restricted-pilot copy revision: final build and scoped lint passed. All 19
   intended public paragraphs match the canonical draft in both static HTML and
   localhost responses. Internal review gates remain excluded.
+
+- Approved final copy uses Effective: 2026-11-03; data handling wording is unchanged from the reviewed pages.

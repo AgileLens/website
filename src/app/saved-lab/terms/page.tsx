@@ -11,7 +11,7 @@ export default function SavedLabTermsPage() {
     <>
       <p className="mb-4 text-xs font-bold uppercase tracking-widest text-muted">Terms of use</p>
       <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl">Saved Lab YouTube terms</h1>
-      <p className="mt-6 text-sm leading-7 text-muted">Draft reviewed: <time dateTime="2026-11-03">2026-11-03</time>.</p>
+      <p className="mt-6 text-sm leading-7 text-muted">Effective: <time dateTime="2026-11-03">2026-11-03</time>.</p>
 
       <div className="mt-12 space-y-7 text-base leading-8 text-text/80">
         <p>
