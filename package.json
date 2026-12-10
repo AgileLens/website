@@ -1,13 +1,15 @@
 {
   "name": "website",
   "version": "1.0.0",
+  "type": "module",
   "description": "",
   "main": "index.js",
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+    "build": "next build --webpack",
+    "start": "node scripts/preview.mjs",
+    "lint": "eslint",
+    "test": "node --test --experimental-strip-types \"tests/**/*.test.ts\""
   },
   "keywords": [],
   "author": "",

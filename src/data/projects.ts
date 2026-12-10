@@ -42,15 +42,17 @@ export type Project = {
   href?: string;
 };
 
-function slugify(name: string): string {
+export function slugify(name: string): string {
   return name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 }
 
 // Map of project names to available images in public/portfolio/
-const imageMap: Record<string, string> = {
+export const imageMap: Record<string, string> = {
   'Body of Mine': '/portfolio/body-of-mine.jpg',
   'A Christmas Carol VR': '/portfolio/xmas-carol.jpg',
   'Dell Cybersecurity VR Challenge': '/portfolio/dell-cybersecurity.jpg',
@@ -1123,10 +1125,39 @@ export function getProjectBySlug(slug: string): Project | undefined {
   return projects.find(p => p.slug === slug);
 }
 
+export function projectHref(project: Project): string {
+  return project.href || `/portfolio/${project.slug}`;
+}
+
+export function isListed(project: Project): boolean {
+  return !project.hidden && ['Completed', 'Ongoing'].includes(project.status);
+}
+
+export const categories = ['All', 'Architecture', 'Entertainment', 'Immersive Marketing', 'Real Estate', 'Social Impact', 'Community'];
+
+export function portfolioCategory(value: string | null): string {
+  return value && categories.includes(value) ? value : 'All';
+}
+
+function sortYear(project: Project): number {
+  return Number(project.yearCompleted) || Number(project.yearStarted) || 0;
+}
+
+export function listedProjects(category: string, catalog = projects): Project[] {
+  return catalog.filter(p => isListed(p) && (category === 'All' || [p.category1, p.category2].includes(category)))
+    .sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || sortYear(b) - sortYear(a));
+}
+
+export function projectYears({ yearStarted, yearCompleted }: Project): string {
+  if (!yearStarted || yearStarted === yearCompleted) return yearCompleted;
+  return `${yearStarted} - ${yearCompleted || 'Present'}`;
+}
+
 export function getAdjacentProjects(slug: string): { prev: Project | null; next: Project | null } {
   const idx = projects.findIndex(p => p.slug === slug);
+  if (idx === -1) return { prev: null, next: null };
   return {
-    prev: idx > 0 ? projects[idx - 1] : null,
-    next: idx < projects.length - 1 ? projects[idx + 1] : null,
+    prev: projects.slice(0, idx).reverse().find(isListed) ?? null,
+    next: projects.slice(idx + 1).find(isListed) ?? null,
   };
 }

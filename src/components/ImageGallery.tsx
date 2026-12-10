@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback } from 'react';
 
+import { bindLightbox } from '@/lib/lightbox';
+
 interface ImageGalleryProps {
   images: string[];
   projectName: string;
@@ -30,13 +32,7 @@ export default function ImageGallery({ images, projectName }: ImageGalleryProps)
 
   useEffect(() => {
     if (!lightboxOpen) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeLightbox();
-      if (e.key === 'ArrowRight') goNext();
-      if (e.key === 'ArrowLeft') goPrev();
-    };
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
+    return bindLightbox(document, closeLightbox, step => step > 0 ? goNext() : goPrev());
   }, [lightboxOpen, closeLightbox, goNext, goPrev]);
 
   if (!images || images.length === 0) {
@@ -52,8 +48,8 @@ export default function ImageGallery({ images, projectName }: ImageGalleryProps)
   return (
     <>
       {/* Hero image */}
-      <div
-        className="w-full aspect-video rounded-xl overflow-hidden border border-border cursor-pointer"
+      <button type="button" aria-label={`Open ${projectName} gallery`}
+        className="block w-full aspect-video rounded-xl overflow-hidden border border-border cursor-pointer"
         onClick={() => openLightbox(0)}
       >
         <img
@@ -61,13 +57,13 @@ export default function ImageGallery({ images, projectName }: ImageGalleryProps)
           alt={projectName}
           className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
         />
-      </div>
+      </button>
 
       {/* Thumbnail grid */}
       {images.length > 1 && (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 mt-4">
           {images.slice(1).map((img, i) => (
-            <div
+            <button type="button"
               key={i}
               className="aspect-video rounded-lg overflow-hidden border border-border cursor-pointer"
               onClick={() => openLightbox(i + 1)}
@@ -77,7 +73,7 @@ export default function ImageGallery({ images, projectName }: ImageGalleryProps)
                 alt={`${projectName} - image ${i + 2}`}
                 className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
               />
-            </div>
+            </button>
           ))}
         </div>
       )}

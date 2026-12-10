@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import RevealBox from '@/components/RevealBox';
+import { products } from '@/data/products';
 import NewsletterSignup from '@/components/NewsletterSignup';
 
 /* ── Scroll Reveal Hook ── */
@@ -59,14 +60,6 @@ const pillars = [
     description:
       'For media, brands, and performing artists, we lead in blending experimental and experiential for large, live audiences, complex production facilitation, and high-flow rate activations. Our solutions streamline performance capture and virtual production management to get the most out of legacy event techs and operators.',
   },
-];
-
-const products = [
-  { group: 'Pre-construction', tag: 'green', name: 'Blueprint Immersive', slug: 'blueprint-immersive', description: 'High-fidelity event venue configuration and previs software. Used by top architects and design professionals to optimize construction planning.', image: 'https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57/68ef32e1a167946204a6770e_blueprint3.avif' },
-  { group: 'Pre-construction', tag: 'green', name: 'Floor Tour', slug: 'floor-tour', description: 'Self-service, real-world scale floor plan visualization software. Walk your portfolio of designs and renders in VR with just a few clicks.', image: '/products/floor-tour.png' },
-  { group: 'Entertainment', tag: 'pink', name: 'Holodeck Anywhere', slug: 'holodeck-anywhere', description: 'Multiuser colocated VR. Solutions are available for both ultra-high fidelity and standalone flexibility.', image: 'https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57/68f7a77310538a13ec8f9d28_NYC-Holodeck_Cropped.png' },
-  { group: 'Entertainment', tag: 'pink', name: 'Stage Presence', slug: 'stage-presence', description: 'Rehearsal tool and performance platform. Designed and streamlined to integrate with existing media and live event industry practices.', image: 'https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57/68f7d774d50595d5e99566ba_rsc-cropped.png' },
-  { group: 'Entertainment', tag: 'pink', name: 'PerforMR', slug: 'performr', description: 'Live-actor animation pipeline. A multi-source mocap tool for performers to animate one or many MetaHumans, real-time or saved for playback, in Virtual Reality or Mixed Reality.', image: 'https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57/68f7a2f04c60eb921038d52d_XmasCarol_Scrooge-Future.jpg' },
 ];
 
 const testimonials = [

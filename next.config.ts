@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const nextConfig: NextConfig = {
   output: 'export',
@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
   // but `next dev` on a dev workstation can pick up ~/package-lock.json
   // and Tailwind ends up scanning the whole home directory).
   turbopack: {
-    root: path.resolve(__dirname),
+    root: fileURLToPath(new URL(".", import.meta.url)),
   },
 };
 

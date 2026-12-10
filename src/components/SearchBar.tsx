@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { projects } from '@/data/projects';
+import { projects, projectHref, isListed } from '@/data/projects';
+
+import { products } from '@/data/products';
 
 type Hit = {
   href: string;
@@ -33,15 +35,6 @@ const team = [
   { name: 'Elizabeth Coulombe', role: 'Operations Strategist' },
 ];
 
-const products = [
-  { name: 'Hyperreal Estate', group: 'Pre-construction', slug: 'hyperreal-estate' },
-  { name: 'Blueprint Immersive', group: 'Pre-construction', slug: 'blueprint-immersive' },
-  { name: 'Floor Tour', group: 'Pre-construction', slug: 'floor-tour' },
-  { name: 'Holodeck Anywhere', group: 'Entertainment', slug: 'holodeck-anywhere' },
-  { name: 'Stage Presence', group: 'Entertainment', slug: 'stage-presence' },
-  { name: 'PerforMR', group: 'Entertainment', slug: 'performr' },
-];
-
 const pages = [
   { title: 'Home', href: '/' },
   { title: 'Portfolio', href: '/portfolio' },
@@ -68,8 +61,7 @@ function search(q: string): Hit[] {
   const hits: Hit[] = [];
 
   for (const p of projects) {
-    if (p.hidden) continue;
-    if (p.status !== 'Completed' && p.status !== 'Ongoing') continue;
+    if (!isListed(p)) continue;
     const s = Math.max(
       score(p.name, trimmed),
       score(p.clients, trimmed),
@@ -80,7 +72,7 @@ function search(q: string): Hit[] {
     );
     if (s > 0) {
       hits.push({
-        href: p.href || `/portfolio/${p.slug}`,
+        href: projectHref(p),
         title: p.name,
         group: 'Project',
         subtitle: [p.category1, p.yearCompleted || p.yearStarted].filter(Boolean).join(' • '),
@@ -108,29 +100,17 @@ function search(q: string): Hit[] {
 }
 
 export default function SearchBar({
-  open,
   onClose,
 }: {
-  open: boolean;
   onClose: () => void;
 }) {
   const [q, setQ] = useState('');
   const [active, setActive] = useState(0);
-  const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
   const hits = useMemo(() => search(q), [q]);
 
   useEffect(() => {
-    if (open) {
-      setQ('');
-      setActive(0);
-      requestAnimationFrame(() => inputRef.current?.focus());
-    }
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowDown') {
@@ -141,16 +121,15 @@ export default function SearchBar({
         e.preventDefault();
         setActive(i => Math.max(0, i - 1));
       }
-      if (e.key === 'Enter' && hits[active]) {
+      if (e.key === 'Enter' && e.target instanceof HTMLInputElement && hits[active]) {
+        e.preventDefault();
         onClose();
         router.push(hits[active].href);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, hits, active, onClose, router]);
-
-  if (!open) return null;
+  }, [hits, active, onClose, router]);
 
   return (
     <div className="absolute inset-x-0 top-0 z-50 search-panel">
@@ -166,7 +145,7 @@ export default function SearchBar({
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>
           <input
-            ref={inputRef}
+            autoFocus
             value={q}
             onChange={e => { setQ(e.target.value); setActive(0); }}
             placeholder="Search projects, team, products…"

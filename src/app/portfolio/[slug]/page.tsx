@@ -1,6 +1,8 @@
 import Link from 'next/link';
-import { projects, getProjectBySlug, getAdjacentProjects } from '@/data/projects';
+import { projects, getProjectBySlug, getAdjacentProjects, projectHref, projectYears } from '@/data/projects';
 import ImageGallery from '@/components/ImageGallery';
+import { notFound } from 'next/navigation';
+import { projectMetadata, videoEmbed, pressLink, webUrl } from '@/lib/project-content';
 import type { Metadata } from 'next';
 
 export function generateStaticParams() {
@@ -10,80 +12,22 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const project = getProjectBySlug(slug);
-  return {
-    title: project ? `${project.name} | Agile Lens` : 'Project | Agile Lens',
-    description: project?.overview || '',
-  };
-}
-
-function extractYouTubeId(url: string): string | null {
-  const match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([^?&\s]+)/);
-  return match ? match[1] : null;
-}
-
-function extractVimeoId(url: string): string | null {
-  const match = url.match(/vimeo\.com\/(\d+)/);
-  return match ? match[1] : null;
-}
-
-function extractDriveId(url: string): string | null {
-  const match = url.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/);
-  return match ? match[1] : null;
-}
-
-type Embed = { host: 'youtube' | 'vimeo' | 'drive'; id: string };
-
-function toEmbed(url: string): Embed | null {
-  const yt = extractYouTubeId(url);
-  if (yt) return { host: 'youtube', id: yt };
-  const vm = extractVimeoId(url);
-  if (vm) return { host: 'vimeo', id: vm };
-  const dr = extractDriveId(url);
-  if (dr) return { host: 'drive', id: dr };
-  return null;
-}
-
-function embedSrc(e: Embed): string {
-  if (e.host === 'youtube') return `https://www.youtube.com/embed/${e.id}`;
-  if (e.host === 'vimeo') return `https://player.vimeo.com/video/${e.id}`;
-  return `https://drive.google.com/file/d/${e.id}/preview`;
-}
-
-function embedAllow(e: Embed): string {
-  if (e.host === 'youtube') return 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
-  if (e.host === 'vimeo') return 'autoplay; fullscreen; picture-in-picture';
-  return 'autoplay';
-}
-
-function parsePressItem(item: string): { label: string; url: string } | string {
-  const mdLink = item.match(/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/);
-  if (mdLink) return { label: mdLink[1], url: mdLink[2] };
-  return item;
+  if (!project || project.href) notFound();
+  return projectMetadata(project);
 }
 
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const project = getProjectBySlug(slug);
-  if (!project) {
-    return (
-      <div className="max-w-4xl mx-auto px-6 py-24 text-center">
-        <h1 className="text-3xl font-bold mb-4">Project Not Found</h1>
-        <Link href="/portfolio" className="text-pink hover:underline">Back to Portfolio</Link>
-      </div>
-    );
-  }
+  if (!project || project.href) notFound();
 
   const { prev, next } = getAdjacentProjects(slug);
-  const yearDisplay = project.yearStarted && project.yearCompleted
-    ? (project.yearStarted === project.yearCompleted ? project.yearStarted : `${project.yearStarted} - ${project.yearCompleted}`)
-    : project.yearStarted
-      ? `${project.yearStarted} - Present`
-      : '';
+  const yearDisplay = projectYears(project);
 
   const videoUrls = project.videos && project.videos.length > 0
     ? project.videos
     : project.video ? [project.video] : [];
-  const embeds = videoUrls.map(toEmbed).filter((e): e is Embed => e !== null);
+  const embeds = videoUrls.map(videoEmbed).filter(e => e !== null);
 
   const linksList = project.links
     ? project.links.split('\n').map(l => l.trim()).filter(Boolean)
@@ -135,18 +79,18 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
       <div className="grid lg:grid-cols-3 gap-12">
         <div className="lg:col-span-2 space-y-10">
-          <ImageGallery images={project.images} projectName={project.name} />
+          <ImageGallery key={project.slug} images={project.images} projectName={project.name} />
 
           {embeds.length > 0 && (
             <div>
               <h2 className="text-xl font-bold mb-4">{embeds.length > 1 ? 'Videos' : 'Video'}</h2>
               <div className="space-y-4">
                 {embeds.map((e, i) => (
-                  <div key={`${e.host}-${e.id}`} className="aspect-video rounded-xl overflow-hidden border border-border">
+                  <div key={e.src} className="aspect-video rounded-xl overflow-hidden border border-border">
                     <iframe
-                      src={embedSrc(e)}
+                      src={e.src}
                       title={`${project.name} video ${i + 1}`}
-                      allow={embedAllow(e)}
+                      allow={e.allow}
                       allowFullScreen
                       className="w-full h-full"
                     />
@@ -304,13 +248,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               <h3 className="text-sm font-bold uppercase tracking-wider text-pink mb-4">Press</h3>
               <div className="space-y-2">
                 {pressList.map((item, i) => {
-                  const parsed = parsePressItem(item);
+                  const parsed = pressLink(item);
                   return (
                     <p key={i} className="text-sm text-muted">
-                      {typeof parsed === 'object' ? (
+                      {parsed ? (
                         <a href={parsed.url} target="_blank" rel="noopener noreferrer" className="text-pink hover:underline">{parsed.label}</a>
-                      ) : item.startsWith('http') ? (
-                        <a href={item} target="_blank" rel="noopener noreferrer" className="text-pink hover:underline break-all">{item}</a>
                       ) : item}
                     </p>
                   );
@@ -325,7 +267,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               <div className="space-y-3">
                 {papersList.map((item, i) => (
                   <p key={i} className="text-sm text-muted leading-relaxed">
-                    {item.startsWith('http') ? (
+                    {webUrl(item) ? (
                       <a href={item} target="_blank" rel="noopener noreferrer" className="text-pink hover:underline break-all">{item}</a>
                     ) : item}
                   </p>
@@ -338,9 +280,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             <div className="p-6 rounded-xl border border-border bg-surface">
               <h3 className="text-sm font-bold uppercase tracking-wider text-pink mb-4">Links</h3>
               <div className="space-y-2">
-                {linksList.map((link, i) => (
+                {linksList.map((link, i) => webUrl(link) ? (
                   <a key={i} href={link} target="_blank" rel="noopener noreferrer" className="block text-sm text-pink hover:underline break-all">{link}</a>
-                ))}
+                ) : <p key={i} className="text-sm text-muted">{link}</p>)}
               </div>
             </div>
           )}
@@ -349,7 +291,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
       <div className="mt-16 pt-8 border-t border-border flex justify-between items-center">
         {prev ? (
-          <Link href={`/portfolio/${prev.slug}`} className="group flex items-center gap-2 text-sm text-muted hover:text-pink transition-colors">
+          <Link href={projectHref(prev)} className="group flex items-center gap-2 text-sm text-muted hover:text-pink transition-colors">
             <span>&larr;</span>
             <div>
               <div className="text-xs uppercase tracking-wider mb-1">Previous</div>
@@ -358,7 +300,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </Link>
         ) : <div />}
         {next ? (
-          <Link href={`/portfolio/${next.slug}`} className="group flex items-center gap-2 text-sm text-muted hover:text-pink transition-colors text-right">
+          <Link href={projectHref(next)} className="group flex items-center gap-2 text-sm text-muted hover:text-pink transition-colors text-right">
             <div>
               <div className="text-xs uppercase tracking-wider mb-1">Next</div>
               <div className="font-medium group-hover:text-pink">{next.name}</div>

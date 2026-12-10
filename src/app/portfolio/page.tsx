@@ -1,22 +1,9 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { projects } from '@/data/projects';
-
-const categories = ['All', 'Architecture', 'Entertainment', 'Immersive Marketing', 'Real Estate', 'Social Impact', 'Community'];
-
-// Only show Completed and Ongoing projects, sorted: featured first, then by yearCompleted desc
-const visibleProjects = projects
-  .filter(p => (p.status === 'Completed' || p.status === 'Ongoing') && !p.hidden)
-  .sort((a, b) => {
-    if (a.featured && !b.featured) return -1;
-    if (!a.featured && b.featured) return 1;
-    const ay = parseInt(a.yearCompleted || a.yearStarted || '0');
-    const by = parseInt(b.yearCompleted || b.yearStarted || '0');
-    return by - ay;
-  });
+import { categories, listedProjects, portfolioCategory, projectHref } from '@/data/projects';
 
 export default function PortfolioPage() {
   return (
@@ -29,16 +16,8 @@ export default function PortfolioPage() {
 function PortfolioInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [activeCategory, setActiveCategory] = useState('All');
-
-  useEffect(() => {
-    const c = searchParams.get('category');
-    if (c && categories.includes(c)) setActiveCategory(c);
-  }, [searchParams]);
-
-  const filtered = activeCategory === 'All'
-    ? visibleProjects
-    : visibleProjects.filter(p => [p.category1, p.category2].filter(Boolean).includes(activeCategory));
+  const activeCategory = portfolioCategory(searchParams.get('category'));
+  const filtered = listedProjects(activeCategory);
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-24">
@@ -55,7 +34,6 @@ function PortfolioInner() {
           <button
             key={c}
             onClick={() => {
-              setActiveCategory(c);
               const url = c === 'All' ? '/portfolio' : `/portfolio?category=${encodeURIComponent(c)}`;
               router.replace(url, { scroll: false });
             }}
@@ -76,7 +54,7 @@ function PortfolioInner() {
           const yearLabel = p.yearCompleted ? `Released: ${p.yearCompleted}` : '';
 
           return (
-            <Link key={p.slug} href={p.href || `/portfolio/${p.slug}`} className="group block p-6 rounded-xl border border-border bg-surface hover:border-pink/40 transition-all">
+            <Link key={p.slug} href={projectHref(p)} className="group block p-6 rounded-xl border border-border bg-surface hover:border-pink/40 transition-all">
               <div className="w-full h-40 rounded-lg bg-gradient-to-br from-pink/5 to-purple/5 border border-border mb-4 flex items-center justify-center overflow-hidden">
                 {p.image ? (
                   <img src={p.image} alt={p.name} className="w-full h-full object-cover" loading="lazy" />
