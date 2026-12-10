@@ -1,9 +1,13 @@
 import type { Metadata } from 'next';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
+import SiteFrame from '@/components/SiteFrame';
+import { siteOrigin } from '@/lib/project-content';
 import './globals.css';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteOrigin),
+  alternates: { canonical: './' },
   title: 'Agile Lens | Immersive Design',
   description: 'Crafting immersive experiences for real and virtual worlds and the spectacles within.',
 };
@@ -22,9 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="min-h-screen flex flex-col">
-        <Navigation />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        <SiteFrame navigation={<Navigation />} footer={<Footer />}>{children}</SiteFrame>
       </body>
     </html>
   );

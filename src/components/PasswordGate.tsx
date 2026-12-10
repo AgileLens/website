@@ -1,8 +1,16 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useSyncExternalStore, useState, type FormEvent } from 'react';
 
 const STORAGE_KEY = 'al-gate-mountain-view';
+
+// Session storage can be disabled. A successful entry still unlocks this mount.
+function storedAccess() {
+  try { return sessionStorage.getItem(STORAGE_KEY) === '1'; }
+  catch { return false; }
+}
+
+const subscribe = () => () => {};
 
 export default function PasswordGate({
   password,
@@ -12,21 +20,14 @@ export default function PasswordGate({
   children: React.ReactNode;
 }) {
   const [unlocked, setUnlocked] = useState(false);
-  const [checked, setChecked] = useState(false);
+  const remembered = useSyncExternalStore(subscribe, storedAccess, () => false);
   const [input, setInput] = useState('');
   const [error, setError] = useState(false);
-
-  useEffect(() => {
-    if (sessionStorage.getItem(STORAGE_KEY) === '1') {
-      setUnlocked(true);
-    }
-    setChecked(true);
-  }, []);
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (input.trim().toLowerCase() === password.toLowerCase()) {
-      sessionStorage.setItem(STORAGE_KEY, '1');
+      try { sessionStorage.setItem(STORAGE_KEY, '1'); } catch { /* Storage is optional. */ }
       setUnlocked(true);
       setError(false);
     } else {
@@ -34,11 +35,7 @@ export default function PasswordGate({
     }
   }
 
-  if (!checked) {
-    return <div className="min-h-screen bg-bg" />;
-  }
-
-  if (unlocked) {
+  if (unlocked || remembered) {
     return <>{children}</>;
   }
 

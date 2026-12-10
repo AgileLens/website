@@ -18,20 +18,21 @@ const pageLinks = [
 ];
 
 export default function Navigation() {
+  const pathname = usePathname();
+  return <NavigationMenu key={pathname} isHome={pathname === '/'} />;
+}
+
+function NavigationMenu({ isHome }: { isHome: boolean }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const pathname = usePathname();
-  const isHome = pathname === '/';
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-
-  // Close search on route change
-  useEffect(() => { setSearchOpen(false); }, [pathname]);
 
   // Global "/" shortcut to open search
   useEffect(() => {
@@ -76,7 +77,7 @@ export default function Navigation() {
             </svg>
           </span>
         </button>
-        <SearchBar open={searchOpen} onClose={() => setSearchOpen(false)} />
+        {searchOpen && <SearchBar onClose={() => setSearchOpen(false)} />}
 
         <div className="hidden md:flex items-center gap-8">
           {allLinks.map((l) => (

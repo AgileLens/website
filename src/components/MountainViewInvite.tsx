@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 
 /* ── Scroll Reveal (same pattern as homepage) ── */
 function useReveal() {
@@ -61,6 +61,16 @@ function Stat({ num, label }: { num: string; label: string }) {
   );
 }
 
+function reducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function subscribeMotion(change: () => void) {
+  const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+  media.addEventListener('change', change);
+  return () => media.removeEventListener('change', change);
+}
+
 /**
  * Looping video that costs nothing until it is nearly on screen.
  * The poster renders immediately and stays put until the first frame is
@@ -80,20 +90,16 @@ function LoopVideo({
   style?: React.CSSProperties;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
-  const [reduced, setReduced] = useState(false);
+  const reduced = useSyncExternalStore(subscribeMotion, reducedMotion, () => false);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setReduced(prefersReduced);
-    if (prefersReduced) return; // leave the poster up, expose controls instead
+    if (!el || reduced || reducedMotion()) return;
 
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          if (!el.getAttribute('src')) {
+          if (el.getAttribute('src') !== src) {
             el.setAttribute('src', src);
             el.load();
           }
@@ -105,8 +111,8 @@ function LoopVideo({
       { rootMargin: '300px 0px' },
     );
     io.observe(el);
-    return () => io.disconnect();
-  }, [src]);
+    return () => { io.disconnect(); el.pause(); };
+  }, [src, reduced]);
 
   return (
     <video
@@ -148,7 +154,6 @@ function PairCell({
       >
         {tag}
       </span>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={src}
         alt={alt}
@@ -167,7 +172,6 @@ export default function MountainViewInvite() {
       {/* ───────── Hero ───────── */}
       <section className="relative min-h-screen flex flex-col overflow-hidden">
         <div className="absolute inset-0">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/mountain-view/floor-wide.jpg"
             alt="Four guests in headsets, spread across the bare marker-tracked floor of the Holodeck."
@@ -533,7 +537,6 @@ export default function MountainViewInvite() {
       {/* ───────── RSVP footer ───────── */}
       <Section className="relative overflow-hidden">
         <div className="absolute inset-0">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/mountain-view/residence-den.jpg"
             alt="Photoreal rendering of a residence interior with a fireplace and gallery wall, part of the VR tour."

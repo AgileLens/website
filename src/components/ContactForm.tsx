@@ -1,30 +1,26 @@
 'use client';
 
 import { useState } from 'react';
+import { sendContact } from '@/lib/forms';
 
 export default function ContactForm() {
   const [verified, setVerified] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'pending' | 'sent' | 'error'>('idle');
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!verified) return;
-    const form = e.currentTarget;
-    const data = new FormData(form);
-    await fetch('https://formspree.io/f/xpznqkdl', {
-      method: 'POST',
-      body: data,
-      headers: { Accept: 'application/json' },
-    });
-    setSubmitted(true);
+    if (!verified || status === 'pending') return;
+    const data = new FormData(e.currentTarget);
+    setStatus('pending');
+    setStatus(await sendContact(data) ? 'sent' : 'error');
   }
 
-  if (submitted) {
+  if (status === 'sent') {
     return (
       <div className="py-12 text-center">
         <div className="text-4xl mb-4">✓</div>
         <h3 className="text-xl font-bold mb-2">Message sent!</h3>
-        <p className="text-muted">We'll be in touch within 3 working days.</p>
+        <p className="text-muted">We&apos;ll be in touch within 3 working days.</p>
       </div>
     );
   }
@@ -77,9 +73,10 @@ export default function ContactForm() {
 
       {/* Lightweight human check */}
       <label className="flex items-center gap-3 cursor-pointer select-none group">
-        <div
-          onClick={() => setVerified(v => !v)}
-          className={`w-6 h-6 rounded border-2 flex items-center justify-center flex-shrink-0 transition-all ${
+        <input type="checkbox" className="peer sr-only" checked={verified} onChange={e => setVerified(e.target.checked)} />
+        <span
+          aria-hidden="true"
+          className={`peer-focus-visible:outline w-6 h-6 rounded border-2 flex items-center justify-center flex-shrink-0 transition-all ${
             verified
               ? 'bg-pink border-pink'
               : 'border-border bg-surface group-hover:border-pink/50'
@@ -90,17 +87,18 @@ export default function ContactForm() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M2 7l3.5 3.5L12 3" />
             </svg>
           )}
-        </div>
-        <span className="text-sm text-muted">I'm a human</span>
+        </span>
+        <span className="text-sm text-muted">I&apos;m a human</span>
       </label>
 
       <button
         type="submit"
-        disabled={!verified}
+        disabled={!verified || status === 'pending'}
         className="w-full py-4 bg-pink text-black font-bold rounded-lg hover:opacity-90 transition text-lg disabled:opacity-30 disabled:cursor-not-allowed"
       >
-        Send Message
+        {status === 'pending' ? 'Sending…' : 'Send Message'}
       </button>
+      {status === 'error' && <p role="alert">Your message could not be sent. Please try again or email us below.</p>}
       <p className="text-sm text-muted text-center mt-3">
         Or email us directly at{' '}
         <a href="mailto:info@agilelens.com" className="underline hover:text-text">

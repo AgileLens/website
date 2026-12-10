@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { bindLightbox } from '@/lib/lightbox';
 import { createPortal } from 'react-dom';
 
 interface PhotoMarqueeProps {
@@ -37,31 +38,17 @@ export default function PhotoMarquee({
   const mouseXRef = useRef<number | null>(null);
   const [zone, setZone] = useState<Zone>('none');
   const [lightbox, setLightbox] = useState<number | null>(null);
-  const [mounted, setMounted] = useState(false);
+  const lightboxOpen = lightbox !== null;
 
   // Render twice for seamless infinite loop
   const doubled = [...images, ...images];
 
-  // Track mount so we only render the portal client-side.
   useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // Lightbox keyboard nav
-  useEffect(() => {
-    if (lightbox === null) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setLightbox(null);
-      if (e.key === 'ArrowRight') setLightbox((i) => (i === null ? 0 : (i + 1) % images.length));
-      if (e.key === 'ArrowLeft') setLightbox((i) => (i === null ? 0 : (i - 1 + images.length) % images.length));
-    };
-    document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-    };
-  }, [lightbox, images.length]);
+    if (!lightboxOpen) return;
+    return bindLightbox(document, () => setLightbox(null), step => {
+      setLightbox(i => i === null ? null : (i + step + images.length) % images.length);
+    });
+  }, [lightboxOpen, images.length]);
 
   // rAF-driven scroll loop. Speed depends on mouse position over the container.
   useEffect(() => {
@@ -76,8 +63,10 @@ export default function PhotoMarquee({
       const track = trackRef.current;
       if (container && track) {
         const containerW = container.clientWidth;
-        const trackW = track.scrollWidth;
-        const halfW = trackW / 2;
+        // The flex track has a gap between copies but no trailing gap.
+        const firstCopy = track.children[0] as HTMLElement | undefined;
+        const secondCopy = track.children[images.length] as HTMLElement | undefined;
+        const halfW = firstCopy && secondCopy ? secondCopy.offsetLeft - firstCopy.offsetLeft : 0;
         // One photo's effective width (including gap) = halfW / image count.
         const photoStride = halfW > 0 && images.length > 0 ? halfW / images.length : 0;
         const baseSpeed = halfW > 0 ? halfW / Math.max(duration, 0.0001) : 0; // px/sec, positive
@@ -191,7 +180,7 @@ export default function PhotoMarquee({
         </div>
       </div>
 
-      {mounted && lightbox !== null && createPortal(
+      {lightbox !== null && createPortal(
         <div
           className="fixed inset-0 bg-black/95 backdrop-blur-sm flex items-center justify-center p-4 md:p-8"
           style={{ zIndex: 100 }}
