@@ -75,7 +75,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
   const { prev, next } = getAdjacentProjects(slug);
   const yearDisplay = project.yearStarted && project.yearCompleted
-    ? (project.yearStarted === project.yearCompleted ? project.yearStarted : `${project.yearStarted} - ${project.yearCompleted}`)
+    ? (project.yearStarted === project.yearCompleted ? project.yearStarted : `${project.yearStarted}–${project.yearCompleted}`)
     : project.yearStarted
       ? `${project.yearStarted} - Present`
       : '';
@@ -84,6 +84,39 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
     ? project.videos
     : project.video ? [project.video] : [];
   const embeds = videoUrls.map(toEmbed).filter((e): e is Embed => e !== null);
+  const { nativeVideo } = project;
+  const videoSection = nativeVideo ? (
+    <div>
+      <video
+        src={nativeVideo.src}
+        poster={nativeVideo.poster}
+        autoPlay={nativeVideo.autoPlay}
+        muted={nativeVideo.autoPlay}
+        playsInline
+        controls
+        preload="metadata"
+        aria-label={`${project.name} trailer`}
+        className="w-full aspect-video rounded-xl border border-border bg-black object-contain"
+      />
+    </div>
+  ) : embeds.length > 0 && (
+    <div>
+      <h2 className="text-xl font-bold mb-4">{embeds.length > 1 ? 'Videos' : 'Video'}</h2>
+      <div className="space-y-4">
+        {embeds.map((e, i) => (
+          <div key={`${e.host}-${e.id}`} className="aspect-video rounded-xl overflow-hidden border border-border">
+            <iframe
+              src={embedSrc(e)}
+              title={`${project.name} video ${i + 1}`}
+              allow={embedAllow(e)}
+              allowFullScreen
+              className="w-full h-full"
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 
   const linksList = project.links
     ? project.links.split('\n').map(l => l.trim()).filter(Boolean)
@@ -135,26 +168,13 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
       <div className="grid lg:grid-cols-3 gap-12">
         <div className="lg:col-span-2 space-y-10">
-          <ImageGallery images={project.images} projectName={project.name} />
+          <ImageGallery
+            images={project.images}
+            projectName={project.name}
+            captions={project.imageCaptions}
+          />
 
-          {embeds.length > 0 && (
-            <div>
-              <h2 className="text-xl font-bold mb-4">{embeds.length > 1 ? 'Videos' : 'Video'}</h2>
-              <div className="space-y-4">
-                {embeds.map((e, i) => (
-                  <div key={`${e.host}-${e.id}`} className="aspect-video rounded-xl overflow-hidden border border-border">
-                    <iframe
-                      src={embedSrc(e)}
-                      title={`${project.name} video ${i + 1}`}
-                      allow={embedAllow(e)}
-                      allowFullScreen
-                      className="w-full h-full"
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          {!project.videoAfterDescription && videoSection}
 
           {project.overview && (
             <div>
@@ -170,6 +190,22 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                 <p key={i} className="text-muted leading-relaxed text-base mb-4">{para}</p>
               ))}
             </div>
+          )}
+
+          {project.videoAfterDescription && videoSection}
+
+          {project.vrWalkthrough && (
+            <section aria-labelledby="vr-walkthrough-title">
+              <h2 id="vr-walkthrough-title" className="text-xl font-bold mb-4">Sightline Review in VR</h2>
+              <video
+                src={project.vrWalkthrough}
+                playsInline
+                controls
+                preload="metadata"
+                aria-labelledby="vr-walkthrough-title"
+                className="w-full aspect-video rounded-xl border border-border bg-black object-contain"
+              />
+            </section>
           )}
 
           {project.creditsBlocks && project.creditsBlocks.length > 0 ? (
@@ -258,7 +294,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
             {yearDisplay && (
               <div>
-                <div className="text-xs text-muted uppercase tracking-wider mb-1">Year Released</div>
+                <div className="text-xs text-muted uppercase tracking-wider mb-1">{project.yearLabel || 'Year Released'}</div>
                 <div className="text-sm font-medium">{yearDisplay}</div>
               </div>
             )}
