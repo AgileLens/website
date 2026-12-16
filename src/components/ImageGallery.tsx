@@ -5,9 +5,10 @@ import { useState, useEffect, useCallback } from 'react';
 interface ImageGalleryProps {
   images: string[];
   projectName: string;
+  captions?: Record<string, string>;
 }
 
-export default function ImageGallery({ images, projectName }: ImageGalleryProps) {
+export default function ImageGallery({ images, projectName, captions }: ImageGalleryProps) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -51,33 +52,40 @@ export default function ImageGallery({ images, projectName }: ImageGalleryProps)
 
   return (
     <>
-      {/* Hero image */}
-      <div
-        className="w-full aspect-video rounded-xl overflow-hidden border border-border cursor-pointer"
-        onClick={() => openLightbox(0)}
-      >
-        <img
-          src={images[0]}
-          alt={projectName}
-          className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
-        />
-      </div>
+      <figure>
+        <div
+          className="w-full aspect-video rounded-xl overflow-hidden border border-border cursor-pointer"
+          onClick={() => openLightbox(0)}
+        >
+          <img
+            src={images[0]}
+            alt={projectName}
+            className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+          />
+        </div>
+        {captions?.[images[0]] && (
+          <figcaption className="mt-2 text-sm text-muted">{captions[images[0]]}</figcaption>
+        )}
+      </figure>
 
-      {/* Thumbnail grid */}
       {images.length > 1 && (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 mt-4">
           {images.slice(1).map((img, i) => (
-            <div
-              key={i}
-              className="aspect-video rounded-lg overflow-hidden border border-border cursor-pointer"
-              onClick={() => openLightbox(i + 1)}
-            >
-              <img
-                src={img}
-                alt={`${projectName} - image ${i + 2}`}
-                className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
-              />
-            </div>
+            <figure key={i}>
+              <div
+                className="aspect-video rounded-lg overflow-hidden border border-border cursor-pointer"
+                onClick={() => openLightbox(i + 1)}
+              >
+                <img
+                  src={img}
+                  alt={`${projectName} - image ${i + 2}`}
+                  className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+                />
+              </div>
+              {captions?.[img] && (
+                <figcaption className="mt-2 text-sm text-muted">{captions[img]}</figcaption>
+              )}
+            </figure>
           ))}
         </div>
       )}
@@ -109,16 +117,23 @@ export default function ImageGallery({ images, projectName }: ImageGalleryProps)
           )}
 
           {/* Image */}
-          <div
-            className="max-w-[90vw] max-h-[90vh] flex items-center justify-center"
+          <figure
+            className="max-w-[90vw] max-h-[90vh] flex flex-col items-center justify-center"
             onClick={(e) => e.stopPropagation()}
           >
             <img
               src={images[currentIndex]}
               alt={`${projectName} - image ${currentIndex + 1}`}
-              className="max-w-full max-h-[85vh] object-contain rounded-lg"
+              className={captions?.[images[currentIndex]]
+                ? 'max-w-full max-h-[75vh] object-contain rounded-lg'
+                : 'max-w-full max-h-[85vh] object-contain rounded-lg'}
             />
-          </div>
+            {captions?.[images[currentIndex]] && (
+              <figcaption className="px-8 pt-3 text-center text-sm text-white">
+                {captions[images[currentIndex]]}
+              </figcaption>
+            )}
+          </figure>
 
           {/* Next */}
           {images.length > 1 && (

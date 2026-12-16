@@ -8,6 +8,7 @@ export type Project = {
   status: string;
   yearStarted: string;
   yearCompleted: string;
+  yearLabel?: string;
   platform: string;
   awards: string;
   press: string;
@@ -26,6 +27,14 @@ export type Project = {
   image: string;
   images: string[];
   videos?: string[];
+  videoAfterDescription?: boolean;
+  vrWalkthrough?: string;
+  nativeVideo?: {
+    src: string;
+    poster?: string;
+    autoPlay?: boolean;
+  };
+  imageCaptions?: Record<string, string>;
   tagline?: string;
   // Structured credits. When present, rendered as a multi-column layout in
   // place of the flat `credits` string. Use { kind: 'section', label } for
@@ -958,6 +967,52 @@ export const projects: Project[] = [
     category2: '',
     image: '/portfolio/blueprint-immersive/01.png',
     images: ['/portfolio/blueprint-immersive/01.png', '/portfolio/blueprint-immersive/02.jpg', '/portfolio/blueprint-immersive/03.jpg', '/portfolio/blueprint-immersive/04.jpg'],
+  },
+  {
+    slug: 'blueprint-immersive-2-0',
+    name: 'Blueprint Immersive 2.0',
+    status: 'Completed',
+    featured: false,
+    yearStarted: '2025',
+    yearCompleted: '2026',
+    yearLabel: 'Project Timeline',
+    platform: 'PC, Meta Quest, Web Browser',
+    awards: '',
+    press: '',
+    clients: 'FDA',
+    overview: 'An enterprise VR application for theater architects — loading Revit files to analyze sightlines, compare venue configurations, and generate design review screenshots for spaces that are pre-construction or undergoing renovation.',
+    video: '',
+    videoAfterDescription: true,
+    vrWalkthrough: '/portfolio/blueprint-immersive-2-0/vr-sightline-walkthrough.mp4',
+    nativeVideo: {
+      src: '/portfolio/blueprint-immersive-2-0/trailer.mp4',
+      poster: '/portfolio/blueprint-immersive-2-0/saved-sightline.webp',
+      autoPlay: true,
+    },
+    imageCarousel: '',
+    description: 'Blueprint Immersive was built for Fisher Dachs Associates, one of the foremost theater and live event venue architecture firms in the world. Their designers needed a way to stand inside their Revit models — to see a seat\'s view of the stage before the concrete was poured, to compare sightlines across different configuration options, and to capture design review screenshots without staging a physical site visit.\n\nAgile Lens built v1 in 2024. Version 2.0 builds on the existing Revit import, painting, and VR walkthrough tools with a redesigned interface intended to make the platform easier for other design firms to adopt. Designers can group saved sightlines by design option and return to the same seat and configuration during a review. The painting tools support color-coded design studies, and teams can export multiple labeled views at once. Web export also lets stakeholders explore a venue in a browser without installing the desktop application.',
+    papers: '',
+    tech: 'Unreal Engine, Revit, Datasmith',
+    credits: '',
+    additionalContributors: '',
+    links: '',
+    category1: 'Architecture',
+    category2: '',
+    image: '/portfolio/blueprint-immersive-2-0/view-manager.webp',
+    images: [
+      '/portfolio/blueprint-immersive-2-0/view-manager.webp',
+      '/portfolio/blueprint-immersive-2-0/second-venue.webp',
+      '/portfolio/blueprint-immersive-2-0/venue-interface.webp',
+      '/portfolio/blueprint-immersive-2-0/browser-review.webp',
+      '/portfolio/blueprint-immersive-2-0/saved-sightline.webp',
+    ],
+    imageCaptions: {
+      '/portfolio/blueprint-immersive-2-0/view-manager.webp': 'Saved views grouped by design options',
+      '/portfolio/blueprint-immersive-2-0/second-venue.webp': 'Design options created from Revit export',
+      '/portfolio/blueprint-immersive-2-0/venue-interface.webp': 'Painting system for diagrammatic visualization',
+      '/portfolio/blueprint-immersive-2-0/browser-review.webp': 'BPI web export open in a browser',
+      '/portfolio/blueprint-immersive-2-0/saved-sightline.webp': 'Exported screenshot with information overlay',
+    },
   },
   {
     slug: 'star-wars-halcyon-vr',
