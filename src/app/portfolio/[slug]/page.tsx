@@ -174,7 +174,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             captions={project.imageCaptions}
           />
 
-          {!project.videoAfterDescription && videoSection}
+          {!project.videoAfterDescription && !project.videoAfterOverview && videoSection}
 
           {project.overview && (
             <div>
@@ -182,6 +182,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               <p className="text-muted leading-relaxed text-base">{project.overview}</p>
             </div>
           )}
+
+          {project.videoAfterOverview && videoSection}
 
           {project.description && (
             <div>
@@ -192,7 +194,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             </div>
           )}
 
-          {project.videoAfterDescription && videoSection}
+          {project.videoAfterDescription && !project.videoAfterOverview && videoSection}
 
           {project.vrWalkthrough && (
             <section aria-labelledby="vr-walkthrough-title">

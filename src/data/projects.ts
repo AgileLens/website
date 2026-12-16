@@ -28,6 +28,7 @@ export type Project = {
   images: string[];
   videos?: string[];
   videoAfterDescription?: boolean;
+  videoAfterOverview?: boolean;
   vrWalkthrough?: string;
   nativeVideo?: {
     src: string;
@@ -76,6 +77,39 @@ const imageMap: Record<string, string> = {
 };
 
 export const projects: Project[] = [
+  {
+    slug: 'joby-aviation-nyc',
+    name: 'Joby Aviation NYC',
+    status: 'Completed',
+    yearStarted: '2026',
+    yearCompleted: '2026',
+    platform: 'Meta Quest',
+    awards: '',
+    press: '',
+    clients: 'Joby Aviation',
+    overview: 'A 360° immersive flight experience puts viewers inside Joby Aviation’s electric air taxi for a simulated flight over New York City.',
+    video: '',
+    videoAfterOverview: true,
+    nativeVideo: {
+      src: '/portfolio/joby-aviation-nyc/teaser.mp4',
+      poster: '/portfolio/joby-aviation-nyc/180519.jpg',
+    },
+    imageCarousel: '',
+    description: 'Agile Lens led art direction and production, delivering a polished 360° immersive flight experience for Joby Aviation on a tight turnaround. The team gave the journey a clear narrative arc by finalizing the flight path and shaping the pace of the aircraft and passenger animations.\n\nAgile Lens refined the cabin and surrounding environments, adding detail where it had the most impact. The team optimized the experience for smooth, comfortable playback on Meta Quest.',
+    papers: '',
+    tech: 'Unreal Engine 5, Cesium',
+    credits: '',
+    additionalContributors: '',
+    links: '',
+    category1: 'Immersive Marketing',
+    category2: '',
+    image: '/portfolio/joby-aviation-nyc/180519.jpg',
+    images: [
+      '/portfolio/joby-aviation-nyc/180519.jpg',
+      '/portfolio/joby-aviation-nyc/180706.jpg',
+      '/portfolio/joby-aviation-nyc/180827.jpg',
+    ],
+  },
   {
     slug: 'unreal-nyc',
     name: 'Unreal NYC',
