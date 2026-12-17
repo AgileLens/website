@@ -28,7 +28,6 @@ export type Project = {
   images: string[];
   videos?: string[];
   videoAfterDescription?: boolean;
-  videoAfterOverview?: boolean;
   vrWalkthrough?: string;
   nativeVideo?: {
     src: string;
@@ -89,7 +88,7 @@ export const projects: Project[] = [
     clients: 'Joby Aviation',
     overview: 'A 360° immersive flight experience puts viewers inside Joby Aviation’s electric air taxi for a simulated flight over New York City.',
     video: '',
-    videoAfterOverview: true,
+    videoAfterDescription: true,
     nativeVideo: {
       src: '/portfolio/joby-aviation-nyc/teaser.mp4',
       poster: '/portfolio/joby-aviation-nyc/180519.jpg',
