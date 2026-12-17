@@ -1206,12 +1206,6 @@ export const projects: Project[] = [
       '/portfolio/joby-aviation-dubai/dubai-airport-departure.jpg',
       '/portfolio/joby-aviation-dubai/cabin-waterfront-approach.jpg',
     ],
-    imageCaptions: {
-      '/portfolio/joby-aviation-dubai/downtown-dubai.jpg': 'Looking down on the Dubai Fountain from the air taxi cabin.',
-      '/portfolio/joby-aviation-dubai/burj-al-arab.jpg': 'Passing the Burj Al Arab along the Dubai coast.',
-      '/portfolio/joby-aviation-dubai/dubai-airport-departure.jpg': 'Dubai International Airport through the cabin window after takeoff.',
-      '/portfolio/joby-aviation-dubai/cabin-waterfront-approach.jpg': 'The view from the rear seat as the air taxi approaches the waterfront.',
-    },
   },
 ];
 
