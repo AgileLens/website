@@ -1186,6 +1186,10 @@ export const projects: Project[] = [
     clients: 'Joby Aviation',
     overview: 'Take a seat inside a Joby electric air taxi and look out over Dubai. This virtual reality experience gives visitors a passenger’s view of a flight from Dubai International Airport, past the Burj Khalifa, and into Dubai Marina.',
     video: '',
+    videoAfterDescription: true,
+    nativeVideo: {
+      src: '/portfolio/joby-aviation-dubai/trailer.mp4',
+    },
     imageCarousel: '',
     description: 'The roughly four-minute experience follows the flight from takeoff to landing. In VR, visitors can look around the cabin and watch the city pass through the windows as the aircraft crosses Downtown Dubai and descends to the marina vertiport.\n\nAgile Lens worked with Joby to refine its Unreal Engine prototype for demos. We integrated the flight with the departure and arrival vertiports, refined city lighting and materials, and added trains, passengers, and traffic on the ground. We tuned performance for the headset experience and produced a separate 360° video version.',
     papers: '',
