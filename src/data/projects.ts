@@ -1199,8 +1199,15 @@ export const projects: Project[] = [
     links: '',
     category1: 'Immersive Marketing',
     category2: '',
-    image: '',
-    images: [],
+    image: '/portfolio/joby-aviation-dubai/downtown-dubai.jpg',
+    images: [
+      '/portfolio/joby-aviation-dubai/downtown-dubai.jpg',
+      '/portfolio/joby-aviation-dubai/burj-al-arab.jpg',
+    ],
+    imageCaptions: {
+      '/portfolio/joby-aviation-dubai/downtown-dubai.jpg': 'Looking down on the Dubai Fountain from the air taxi cabin.',
+      '/portfolio/joby-aviation-dubai/burj-al-arab.jpg': 'Passing the Burj Al Arab along the Dubai coast.',
+    },
   },
 ];
 
