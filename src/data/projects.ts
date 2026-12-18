@@ -1215,7 +1215,7 @@ export const projects: Project[] = [
     yearLabel: 'Project Year',
     platform: 'Meta Quest and PC',
     awards: '',
-    press: '[Joby Aviation announces its first flights between Dubai vertiports](https://www.jobyaviation.com/news/joby-brings-dubais-air-taxi-network-to-life-with-first-flights-between-dubai-international-airport-and-marina-vertiports/)',
+    press: '[Joby Aviation announces its first flights between Dubai vertiports](https://www.jobyaviation.com/news/joby-brings-dubais-air-taxi-network-to-life-with-first-flights-between-dubai-international-airport-and-marina-vertiports/)\n[Gulf News: Joby begins near-daily test flights in Dubai](https://gulfnews.com/business/aviation/dubai-air-taxis-joby-begins-near-daily-test-flights-ahead-of-commercial-rollout-1.500777263)',
     clients: 'Joby Aviation',
     overview: 'An immersive flight experience puts viewers inside Joby Aviation’s electric air taxi for a simulated flight over Dubai.',
     video: '',
