@@ -1238,6 +1238,7 @@ export const projects: Project[] = [
       '/portfolio/joby-aviation-dubai/burj-al-arab.jpg',
       '/portfolio/joby-aviation-dubai/dubai-airport-departure.jpg',
       '/portfolio/joby-aviation-dubai/cabin-waterfront-approach.jpg',
+      '/portfolio/joby-aviation-dubai/cabin-vr-demo.png',
     ],
   },
 ];
