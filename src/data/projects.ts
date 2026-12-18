@@ -82,7 +82,7 @@ export const projects: Project[] = [
     status: 'Completed',
     yearStarted: '2026',
     yearCompleted: '2026',
-    platform: 'Meta Quest',
+    platform: 'Meta Quest 3',
     awards: '',
     press: '',
     clients: 'Joby Aviation',
