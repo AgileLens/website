@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import RevealBox from './RevealBox';
+import SmartImage from './SmartImage';
 
 export interface PastEvent {
   title: string;
@@ -30,11 +31,11 @@ export default function PastEventsGrid({ events, initialCount = 6 }: PastEventsG
             <article className="h-full rounded-xl overflow-hidden border border-border bg-surface flex flex-col">
               <div className="aspect-video bg-bg flex items-center justify-center overflow-hidden">
                 {ev.image ? (
-                  <img
+                  <SmartImage
                     src={ev.image}
                     alt={ev.title}
+                    sizes="(min-width: 1024px) 400px, (min-width: 768px) 45vw, 90vw"
                     className="w-full h-full object-cover"
-                    loading="lazy"
                   />
                 ) : (
                   <span className="text-xs uppercase tracking-wider text-muted">No flyer</span>

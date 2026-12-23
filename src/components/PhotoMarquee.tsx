@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { bindLightbox } from '@/lib/lightbox';
-import { createPortal } from 'react-dom';
+import Lightbox from '@/components/Lightbox';
+import SmartImage from '@/components/SmartImage';
+import { useReducedMotion } from '@/lib/use-reduced-motion';
 
 interface PhotoMarqueeProps {
   images: string[];
@@ -38,17 +39,18 @@ export default function PhotoMarquee({
   const mouseXRef = useRef<number | null>(null);
   const [zone, setZone] = useState<Zone>('none');
   const [lightbox, setLightbox] = useState<number | null>(null);
-  const lightboxOpen = lightbox !== null;
 
   // Render twice for seamless infinite loop
   const doubled = [...images, ...images];
 
+  // Auto-scrolling stops for visitors who ask for reduced motion, who press
+  // pause, and while the lightbox is open.
+  const reducedMotion = useReducedMotion();
+  const [paused, setPaused] = useState(false);
+  const stoppedRef = useRef(false);
   useEffect(() => {
-    if (!lightboxOpen) return;
-    return bindLightbox(document, () => setLightbox(null), step => {
-      setLightbox(i => i === null ? null : (i + step + images.length) % images.length);
-    });
-  }, [lightboxOpen, images.length]);
+    stoppedRef.current = paused || reducedMotion || lightbox !== null;
+  }, [paused, reducedMotion, lightbox]);
 
   // rAF-driven scroll loop. Speed depends on mouse position over the container.
   useEffect(() => {
@@ -69,7 +71,7 @@ export default function PhotoMarquee({
         const halfW = firstCopy && secondCopy ? secondCopy.offsetLeft - firstCopy.offsetLeft : 0;
         // One photo's effective width (including gap) = halfW / image count.
         const photoStride = halfW > 0 && images.length > 0 ? halfW / images.length : 0;
-        const baseSpeed = halfW > 0 ? halfW / Math.max(duration, 0.0001) : 0; // px/sec, positive
+        const baseSpeed = halfW > 0 && !stoppedRef.current ? halfW / Math.max(duration, 0.0001) : 0; // px/sec, positive
         const maxSpeedAbs = photoStride * maxPhotosPerSecond; // px/sec, positive
 
         let signedSpeed = -baseSpeed; // default: scroll forward (track moves left)
@@ -148,7 +150,11 @@ export default function PhotoMarquee({
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         style={{ cursor: containerCursor }}
+        role="group"
         aria-label="Event photo carousel"
+        // Keyboard focus would otherwise chase a moving target.
+        onFocus={() => { stoppedRef.current = true; }}
+        onBlur={() => { stoppedRef.current = paused || reducedMotion; }}
       >
         <div
           ref={trackRef}
@@ -161,16 +167,18 @@ export default function PhotoMarquee({
               <button
                 key={`${src}-${i}`}
                 type="button"
+                // The second copy only exists to make the loop seamless.
+                aria-hidden={i >= images.length || undefined}
+                tabIndex={i >= images.length ? -1 : undefined}
                 onClick={() => handleCardClick(realIndex)}
                 className={`flex-none ${height} ${cardWidthClass} rounded-xl overflow-hidden border border-border bg-surface transition-transform duration-200 hover:scale-[1.02] hover:border-pink/50`}
                 style={{ cursor: 'inherit' }}
                 aria-label={`Event photo ${realIndex + 1}`}
               >
-                <img
+                <SmartImage
                   src={src}
                   alt=""
-                  loading="lazy"
-                  decoding="async"
+                  sizes="341px"
                   draggable={false}
                   className="w-full h-full object-cover pointer-events-none"
                 />
@@ -180,56 +188,26 @@ export default function PhotoMarquee({
         </div>
       </div>
 
-      {lightbox !== null && createPortal(
-        <div
-          className="fixed inset-0 bg-black/95 backdrop-blur-sm flex items-center justify-center p-4 md:p-8"
-          style={{ zIndex: 100 }}
-          onClick={() => setLightbox(null)}
-        >
+      {!reducedMotion && (
+        <div className="mt-4 flex justify-center">
           <button
             type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setLightbox((i) => (i === null ? 0 : (i - 1 + images.length) % images.length));
-            }}
-            className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-surface/80 border border-border text-white text-xl flex items-center justify-center hover:border-pink"
-            aria-label="Previous photo"
+            onClick={() => setPaused(p => !p)}
+            className="px-4 py-2 rounded-full border border-border text-xs text-muted hover:text-text hover:border-pink/60"
           >
-            &larr;
+            {paused ? 'Play carousel' : 'Pause carousel'}
           </button>
-          <img
-            src={images[lightbox]}
-            alt=""
-            className="max-w-[92vw] max-h-[88vh] w-auto h-auto object-contain rounded-xl"
-            onClick={(e) => e.stopPropagation()}
-          />
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setLightbox((i) => (i === null ? 0 : (i + 1) % images.length));
-            }}
-            className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-surface/80 border border-border text-white text-xl flex items-center justify-center hover:border-pink"
-            aria-label="Next photo"
-          >
-            &rarr;
-          </button>
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setLightbox(null);
-            }}
-            className="absolute top-4 right-4 md:top-8 md:right-8 w-10 h-10 rounded-full bg-surface/80 border border-border text-white text-xl flex items-center justify-center hover:border-pink"
-            aria-label="Close lightbox"
-          >
-            &times;
-          </button>
-          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-xs text-muted">
-            {lightbox + 1} / {images.length}
-          </div>
-        </div>,
-        document.body
+        </div>
+      )}
+
+      {lightbox !== null && (
+        <Lightbox
+          images={images}
+          index={lightbox}
+          label="Event photos"
+          onMove={step => setLightbox(i => i === null ? null : (i + step + images.length) % images.length)}
+          onClose={() => setLightbox(null)}
+        />
       )}
     </>
   );

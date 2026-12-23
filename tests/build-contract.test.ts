@@ -54,6 +54,6 @@ test('standalone route renders only its main content while normal pages retain s
   }, createElement(Frame, {
     navigation: createElement('nav'), footer: createElement('footer'),
   }, 'Page')));
-  assert.equal(render('(standalone)'), '<main class="flex-1">Page</main>');
-  assert.equal(render('portfolio'), '<nav></nav><main class="flex-1">Page</main><footer></footer>');
+  assert.equal(render('(standalone)'), '<main id="content" tabindex="-1" class="flex-1 outline-none">Page</main>');
+  assert.equal(render('portfolio'), '<a href="#content" class="skip-link">Skip to content</a><nav></nav><main id="content" tabindex="-1" class="flex-1 outline-none">Page</main><footer></footer>');
 });

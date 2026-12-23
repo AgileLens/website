@@ -146,6 +146,31 @@ To add a new project:
 
 ---
 
+## Images and video
+
+Add originals to `public/` as before. `scripts/optimize-media.mjs` runs before
+`dev`, `build` and `test` and writes resized WebP copies to `public/_media/`
+(not committed; originals are never changed). Components show images with
+`SmartImage`, which picks the right size.
+
+For an animated GIF over 1 MB, commit an MP4 with the same name beside it. The
+site plays the video instead, and a test fails without it:
+
+```bash
+ffmpeg -i 02.gif -an -c:v libx264 -crf 26 -pix_fmt yuv420p \
+  -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -movflags +faststart 02.mp4
+```
+
+## Search
+
+The header search (also `/` or Ctrl/Cmd+K) and the portfolio search box share
+`src/lib/search.ts`. Spelling variants and alternate names ("theatre",
+"Vision Pro", "motion capture") are listed in `ALIASES` there. Projects,
+products and team members are indexed automatically; standalone pages are
+listed in `src/lib/site-index.ts`.
+
+---
+
 ## Sister Companies
 
 Agile Lens is part of a family of design and performance consulting firms:

@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import RevealBox from '@/components/RevealBox';
+import SmartImage from '@/components/SmartImage';
+import HeroVideo from '@/components/HeroVideo';
+import { useReducedMotion } from '@/lib/use-reduced-motion';
 import { products } from '@/data/products';
 import NewsletterSignup from '@/components/NewsletterSignup';
 
@@ -47,7 +50,7 @@ const pillars = [
   {
     title: 'Pre-construction',
     color: 'green' as const,
-    icon: 'https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57/68f5d847f44ff8a8474d006f_GreenHouse.svg',
+    icon: '/home/greenhouse.svg',
     href: '/portfolio?category=Architecture',
     description:
       'For industrial and real estate developers going beyond, we offer the opportunity to be in the most visceral virtual environment you can envision before it\u2019s built. Our solutions have saved millions of dollars in design review and change requests and have driven 9-figures in pre-construction sales.',
@@ -55,7 +58,7 @@ const pillars = [
   {
     title: 'Entertainment',
     color: 'pink-card' as const,
-    icon: 'https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57/68f5d847c6a552d1f3bee96d_PinkBrush.svg',
+    icon: '/home/brush.svg',
     href: '/portfolio?category=Entertainment',
     description:
       'For media, brands, and performing artists, we lead in blending experimental and experiential for large, live audiences, complex production facilitation, and high-flow rate activations. Our solutions streamline performance capture and virtual production management to get the most out of legacy event techs and operators.',
@@ -68,42 +71,42 @@ const testimonials = [
     name: 'Jonathan Coon',
     title: 'CEO, Impossible Ventures',
     project: 'Four Seasons Holodeck',
-    photo: 'https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57/68f7aff3f5303e2cbfb63258_jonathan_coon.jpg',
+    photo: '/home/coon.jpg',
   },
   {
     quote: "What Agile Lens did, it's not what others do. They gave our actors and crew control of the avatars. What they did was harder, was newer, and honestly they rocked.",
     name: 'Hope Hutman',
     title: 'Artist, Experiential Producer',
     project: 'Your Mind, Girls...',
-    photo: 'https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57/68f7bb01ee96a6b3f33fe966_hopeHutman.jpg',
+    photo: '/home/hutman.jpg',
   },
   {
     quote: 'Agile Lens works like engineers but think like storytellers. They pursue excellence in the details which is what you need for a turnkey luxury experience.',
     name: 'Amanda Watson',
     title: 'Inventor of Air Link and CTO of REK',
     project: '',
-    photo: 'https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57/692710f61be3d74bd5832215_Watson.jpg',
+    photo: '/home/watson.jpg',
   },
   {
     quote: 'From Vision Pro to Galaxy XR, few are more experienced and knowledgeable when it comes to deploying immersive experiences on the latest devices on the market.',
     name: 'Gabriele Romagnoli',
     title: 'Host of XR AI Spotlight',
     project: '',
-    photo: 'https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57/6927126f98d002f170d51764_Romagnoli.jpg',
+    photo: '/home/romagnoli.jpg',
   },
   {
     quote: 'Agile Lens creates a visionary experience that skillfully breaks the fourth wall and invites audiences to the center of a 150-year-old story told for a brand new generation.',
     name: 'Raindance Immersive',
     title: '2025 Awards Ceremony',
     project: 'A Christmas Carol VR',
-    photo: 'https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57/68f85ba86a066eefc1593e52_Raindance%2BImmersive.webp',
+    photo: '/home/raindance.webp',
   },
   {
     quote: 'The Holodeck is so ambitious no single hardware provider has been able to make everything work that it needs to do. And yet, it does work.',
     name: 'Ian Hamilton',
     title: 'Editor-in-Chief, UploadVR',
     project: 'Four Seasons Holodeck',
-    photo: 'https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57/68f7aee48291e76812f07f93_Ian-Hamilton.png',
+    photo: '/home/hamilton.png',
   },
 ];
 
@@ -192,9 +195,10 @@ function HeroPanels() {
         {/* Left panel */}
         <div ref={leftBlockRef} className="hero-img-block hero-img-left">
           <div ref={leftMediaRef} className="hero-img-panel">
-            <img
-              src="https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57/68f7a2f10aa3450ae58b3419_RoyalCaribbeanUser.jpg"
+            <SmartImage
+              src="/home/royal-caribbean.jpg"
               alt="Royal Caribbean VR activation"
+              sizes="(max-width: 768px) 90vw, 30vw"
               className="w-full h-full object-cover"
             />
           </div>
@@ -205,17 +209,7 @@ function HeroPanels() {
         {/* Center video */}
         <div className="hero-img-block hero-img-center">
           <div ref={middleMediaRef} className="hero-img-panel">
-            <video
-              autoPlay
-              loop
-              muted
-              playsInline
-              poster="https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57%2F68f7caf71105556d6bc665f4_AspenShortv2_2-poster-00001.jpg"
-              className="w-full h-full object-cover"
-            >
-              <source src="https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57%2F68f7caf71105556d6bc665f4_AspenShortv2_2-transcode.mp4" type="video/mp4" />
-              <source src="https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57%2F68f7caf71105556d6bc665f4_AspenShortv2_2-transcode.webm" type="video/webm" />
-            </video>
+            <HeroVideo />
           </div>
           <p className="hero-img-caption mt-3 text-center text-sm text-muted max-w-[90%]">
             with DBOX and Pureblink for Four Seasons
@@ -224,9 +218,10 @@ function HeroPanels() {
         {/* Right panel */}
         <div ref={rightBlockRef} className="hero-img-block hero-img-right">
           <div ref={rightMediaRef} className="hero-img-panel">
-            <img
-              src="https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57/68f4c0ba5c9627c728ed3cf0_Rice-fromConceptToCompletion%20(2).avif"
+            <SmartImage
+              src="/home/rice-theater.avif"
               alt="Rice University virtual theater"
+              sizes="(max-width: 768px) 90vw, 30vw"
               className="w-full h-full object-cover"
             />
           </div>
@@ -241,35 +236,49 @@ function HeroPanels() {
 
 /* ── About Section Slideshow ── */
 const aboutImages = [
-  { src: 'https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57/68ebb87618be3f55d14d8608_image%2032.avif', alt: 'Early VR paper architecture project' },
-  { src: 'https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57/68ef3581ab6859db539b04a4_Shed.jpg', alt: 'The Shed theater NYC' },
-  { src: 'https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57/68f7ab0c726658f5fdb8f437_FSLA-Boathouse.png', alt: 'Four Seasons Lake Austin Boathouse' },
+  { src: '/home/about-paper.avif', alt: 'Early VR paper architecture project' },
+  { src: '/home/about-shed.jpg', alt: 'The Shed theater NYC' },
+  { src: '/home/about-boathouse.png', alt: 'Four Seasons Lake Austin Boathouse' },
 ];
 
 function AboutSlideshow() {
   const [idx, setIdx] = useState(0);
+  const [held, setHeld] = useState(false);
+  const reducedMotion = useReducedMotion();
   useEffect(() => {
+    if (held || reducedMotion) return;
     const timer = setInterval(() => setIdx((i) => (i + 1) % aboutImages.length), 4000);
     return () => clearInterval(timer);
-  }, []);
+  }, [held, reducedMotion]);
   return (
-    <div className="relative rounded-2xl overflow-hidden aspect-[4/3]">
+    <div
+      className="relative rounded-2xl overflow-hidden aspect-[4/3]"
+      onMouseEnter={() => setHeld(true)}
+      onMouseLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)}
+      onBlur={() => setHeld(false)}
+    >
       {aboutImages.map((img, i) => (
-        <img
+        <SmartImage
           key={img.src}
           src={img.src}
-          alt={img.alt}
+          alt={i === idx ? img.alt : ''}
+          sizes="(max-width: 768px) 90vw, 520px"
           className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${i === idx ? 'opacity-100' : 'opacity-0'}`}
         />
       ))}
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
+      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex">
         {aboutImages.map((_, i) => (
           <button
             key={i}
+            type="button"
             onClick={() => setIdx(i)}
-            className={`w-2 h-2 rounded-full transition-all ${i === idx ? 'bg-pink scale-110' : 'bg-white/40'}`}
+            className="w-6 h-6 flex items-center justify-center"
             aria-label={`Image ${i + 1}`}
-          />
+            aria-current={i === idx || undefined}
+          >
+            <span className={`w-2 h-2 rounded-full transition-all ${i === idx ? 'bg-pink scale-125' : 'bg-white/60'}`} />
+          </button>
         ))}
       </div>
     </div>
@@ -280,12 +289,17 @@ function AboutSlideshow() {
 export default function HomePage() {
   const [slideIndex, setSlideIndex] = useState(0);
 
+  // Quotes advance on their own, except while being read (pointer or focus),
+  // or for visitors who ask for reduced motion.
+  const [held, setHeld] = useState(false);
+  const reducedMotion = useReducedMotion();
   useEffect(() => {
+    if (held || reducedMotion) return;
     const timer = setInterval(() => {
       setSlideIndex((i) => (i + 1) % testimonialSlides.length);
-    }, 4000);
+    }, 6000);
     return () => clearInterval(timer);
-  }, []);
+  }, [held, reducedMotion]);
 
   return (
     <>
@@ -319,14 +333,14 @@ export default function HomePage() {
 
         {/* Logo marquee — between hero text and panels */}
         <div className="relative z-10 py-10">
-          <p className="text-center text-sm uppercase tracking-widest text-muted opacity-60 mb-8">
+          <p className="text-center text-sm uppercase tracking-widest text-muted mb-8">
             Innovation for
           </p>
           <div className="marquee-container">
             <div className="marquee-track">
               {[...clients, ...clients].map((c, i) => (
-                <div key={i} className="shrink-0 mx-8 md:mx-12">
-                  <img src={c.logo} alt={c.name} className="h-12 md:h-16 opacity-60 hover:opacity-100 transition-opacity" />
+                <div key={i} aria-hidden={i >= clients.length || undefined} className={`shrink-0 mx-8 md:mx-12 ${i >= clients.length ? 'marquee-copy' : ''}`}>
+                  <SmartImage src={c.logo} alt={i < clients.length ? c.name : ''} sizes="240px" loading="eager" className="h-12 md:h-16 w-auto opacity-60 hover:opacity-100 transition-opacity" />
                 </div>
               ))}
             </div>
@@ -344,7 +358,7 @@ export default function HomePage() {
           {pillars.map((p) => (
             <Link key={p.title} href={p.href} className={`phase-card ${p.color} group cursor-pointer hover:scale-[1.01] transition-transform`}>
               <div className="flex justify-center mb-6">
-                <img src={p.icon} alt="" className="w-14 h-14" />
+                <img src={p.icon} alt="" width="56" height="56" loading="lazy" className="w-14 h-14" />
               </div>
               <h3 className="text-2xl md:text-3xl font-bold mb-4">{p.title}</h3>
               <p className="text-muted leading-relaxed text-base md:text-lg">{p.description}</p>
@@ -384,7 +398,7 @@ export default function HomePage() {
                     </span>
                   </div>
                   <div className="relative min-h-[250px] md:min-h-0 overflow-hidden">
-                    <img src={product.image} alt={product.name} className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+                    <SmartImage src={product.image} alt="" sizes="(max-width: 768px) 90vw, 680px" className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
                   </div>
                 </div>
               </Link>
@@ -394,7 +408,14 @@ export default function HomePage() {
       </Section>
 
       {/* ── Testimonials (2-per-slide) ── */}
-      <section id="testimonials" className="py-32">
+      <section
+        id="testimonials"
+        className="py-32"
+        onMouseEnter={() => setHeld(true)}
+        onMouseLeave={() => setHeld(false)}
+        onFocus={() => setHeld(true)}
+        onBlur={() => setHeld(false)}
+      >
         <div className="max-w-[1400px] mx-auto px-6 md:px-12">
           <Section>
             <h2 className="text-[clamp(2rem,4vw,4rem)] font-bold mb-16">What People Say</h2>
@@ -405,12 +426,12 @@ export default function HomePage() {
               {testimonialSlides[slideIndex].map((t) => (
                 <div key={t.name} className="bg-dark-grey rounded-[30px] p-10 md:p-12 flex flex-col">
                   <PinkQuote />
-                  <blockquote className="mt-8 text-lg md:text-xl leading-relaxed flex-1" style={{ fontFamily: 'Manrope, sans-serif' }}>
+                  <blockquote className="mt-8 text-lg md:text-xl leading-relaxed flex-1" style={{ fontFamily: 'var(--font-manrope), sans-serif' }}>
                     &ldquo;{t.quote}&rdquo;
                   </blockquote>
                   <div className="mt-8 pt-6 border-t border-grey flex items-center gap-4">
                     {t.photo && (
-                      <img src={t.photo} alt={t.name} className="w-12 h-12 rounded-full object-cover shrink-0" />
+                      <SmartImage src={t.photo} alt="" sizes="48px" className="w-12 h-12 rounded-full object-cover shrink-0" />
                     )}
                     <div>
                       <div className="font-bold text-base">{t.name}</div>
@@ -426,16 +447,20 @@ export default function HomePage() {
           </div>
 
           {/* Dots */}
-          <div className="flex gap-3 justify-center mt-10">
+          <div className="flex gap-1 justify-center mt-10">
             {testimonialSlides.map((_, i) => (
               <button
                 key={i}
+                type="button"
                 onClick={() => setSlideIndex(i)}
-                className={`w-3 h-3 rounded-full transition-all ${
-                  i === slideIndex ? 'bg-pink scale-110' : 'bg-grey hover:bg-muted'
-                }`}
-                aria-label={`Slide ${i + 1}`}
-              />
+                className="w-7 h-7 flex items-center justify-center group"
+                aria-label={`Testimonials ${i + 1} of ${testimonialSlides.length}`}
+                aria-current={i === slideIndex || undefined}
+              >
+                <span className={`w-3 h-3 rounded-full transition-all ${
+                  i === slideIndex ? 'bg-pink scale-110' : 'bg-grey group-hover:bg-muted'
+                }`} />
+              </button>
             ))}
           </div>
         </div>
@@ -465,14 +490,14 @@ export default function HomePage() {
                 {[
                   {
                     href: 'https://www.fisherdachs.com',
-                    logo: 'https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57/68ef514f4e7935c27e31cad5_FDA.png',
+                    logo: '/home/fda.png',
                     alt: 'Fisher Dachs Associates',
                     desc: 'is the most trusted and experienced theater planning and design team in the industry.',
                     delay: 0,
                   },
                   {
                     href: 'https://www.fmsp.com',
-                    logo: 'https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57/68ef5224d8cab60d5f30eda5_FMS.png',
+                    logo: '/home/fms.png',
                     alt: 'Fisher Marantz Stone',
                     desc: 'is an architectural lighting design firm offering complete planning, design and commissioning services.',
                     delay: 80,
@@ -497,7 +522,7 @@ export default function HomePage() {
                           backgroundColor: 'white',
                           boxShadow: '0 0 0 1.5px rgba(255,255,255,0.22), 0 2px 6px rgba(0,0,0,0.45)',
                         } : {}}>
-                        <img src={co.logo} alt={co.alt} className="h-10 w-auto object-contain" />
+                        <img src={co.logo} alt="" loading="lazy" className="h-10 w-auto object-contain" />
                       </span>
                       <p className="text-sm text-muted leading-snug">
                         <span className="font-semibold text-text">{co.alt} </span>{co.desc}

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import NewsletterSignup from '@/components/NewsletterSignup';
 import ContactForm from '@/components/ContactForm';
 import RevealBox from '@/components/RevealBox';
+import SmartImage from '@/components/SmartImage';
 
 export const metadata: Metadata = {
   title: 'Contact | Agile Lens',
@@ -54,9 +55,10 @@ export default function ContactPage() {
 
           {/* SXSW photo */}
           <div className="rounded-xl overflow-hidden border border-border min-h-[200px]">
-            <img
+            <SmartImage
               src="/sxsw-2026.jpg"
               alt="Agile Lens at SXSW 2026"
+              sizes="(min-width: 768px) 340px, 90vw"
               className="w-full h-full object-cover object-right"
             />
           </div>

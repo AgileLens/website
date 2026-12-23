@@ -21,7 +21,7 @@
 body {
   background: var(--color-bg);
   color: var(--color-text);
-  font-family: "Satoshi", "Manrope", system-ui, -apple-system, sans-serif;
+  font-family: "Satoshi", var(--font-manrope), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -256,11 +256,103 @@ body {
   border-bottom: 30px solid var(--color-green);
   background:
     linear-gradient(rgba(12, 12, 12, 0.94), rgba(15, 15, 15, 0.39)),
-    url('https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57/68f7a516924c624343640a0c_8771caf9fe3919788520b6c68acbf601_HBL-Night-Contrasted.png') center/cover no-repeat;
+    url('/_media/home/pillar-preconstruction.png-1292.webp') center/cover no-repeat;
 }
 .phase-card.pink-card {
   border-bottom: 30px solid var(--color-pink);
   background:
     linear-gradient(rgba(15, 15, 15, 0.93), rgba(15, 15, 15, 0.11)),
-    url('https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57/68f7a6abb923420601d7f84e_df237c795e90632bec69a6e66e40fadf_YMG_Audience-Contrasted.png') center/cover no-repeat;
+    url('/_media/home/pillar-entertainment.png-1280.webp') center/cover no-repeat;
+}
+
+/* ── Keyboard focus ── */
+:focus-visible {
+  outline: 2px solid var(--color-pink);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 60;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-weight: 700;
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+}
+
+/* ── Modal dialogs ── */
+dialog.search-dialog {
+  width: min(40rem, calc(100vw - 1.5rem));
+  max-width: none;
+  max-height: min(80dvh, 40rem);
+  margin: 4rem auto auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  overflow: visible;
+}
+dialog.search-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+/* The open dialog and its caret already show where typing goes. */
+dialog.search-dialog input:focus-visible {
+  outline: none;
+}
+dialog.search-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+}
+dialog.lightbox {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(0, 0, 0, 0.95);
+  color: var(--color-text);
+  touch-action: pan-y pinch-zoom;
+}
+dialog.lightbox[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal-left,
+  .reveal-right,
+  .reveal-scale,
+  .reveal-stagger {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .marquee-track {
+    animation: none;
+    width: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 1.5rem;
+  }
+  .marquee-copy {
+    display: none;
+  }
+  .hero-title,
+  .hero-subtitle,
+  .testimonial-enter {
+    animation: none;
+  }
 }

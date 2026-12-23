@@ -10,9 +10,4 @@ export default defineConfig([
     // The static export intentionally serves original local and CDN images.
     rules: { '@next/next/no-img-element': 'off' },
   },
-  {
-    files: ['src/app/layout.tsx'],
-    // Both font stylesheets are shared by every route in the App Router.
-    rules: { '@next/next/no-page-custom-font': 'off' },
-  },
 ]);

@@ -25,7 +25,7 @@ export default function PresentationsPage() {
               className="group block p-6 rounded-xl border border-border bg-surface hover:border-pink/40 transition-all"
             >
               <div className="text-xs text-muted mb-2">{p.date}</div>
-              <h3 className="text-lg font-bold mb-1 group-hover:text-pink transition-colors">{p.title}</h3>
+              <h2 className="text-lg font-bold mb-1 group-hover:text-pink transition-colors">{p.title}</h2>
               <div className="text-sm text-muted mb-1">{p.event}</div>
               {p.speaker && <div className="text-xs text-muted mb-3">{p.speaker}</div>}
               <p className="text-sm text-muted leading-relaxed line-clamp-3">{p.description}</p>

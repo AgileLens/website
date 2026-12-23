@@ -11,8 +11,9 @@ export default function SiteFrame({ children, navigation, footer }: {
   const standalone = useSelectedLayoutSegment() === '(standalone)';
   return (
     <>
+      {!standalone && <a href="#content" className="skip-link">Skip to content</a>}
       {!standalone && navigation}
-      <main className="flex-1">{children}</main>
+      <main id="content" tabIndex={-1} className="flex-1 outline-none">{children}</main>
       {!standalone && footer}
     </>
   );

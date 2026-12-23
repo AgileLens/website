@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { projects, getProjectBySlug, getAdjacentProjects, projectHref, projectYears } from '@/data/projects';
 import ImageGallery from '@/components/ImageGallery';
+import JsonLd from '@/components/JsonLd';
+import { projectStructuredData } from '@/lib/structured-data';
 import { notFound } from 'next/navigation';
 import { projectMetadata, videoEmbed, pressLink, webUrl } from '@/lib/project-content';
 import type { Metadata } from 'next';
@@ -50,6 +52,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         {embeds.map((e, i) => (
           <div key={e.src} className="aspect-video rounded-xl overflow-hidden border border-border">
             <iframe
+              loading="lazy"
               src={e.src}
               title={`${project.name} video ${i + 1}`}
               allow={e.allow}
@@ -82,6 +85,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-24">
+      <JsonLd data={projectStructuredData(project)} />
       <Link href="/portfolio" className="inline-flex items-center gap-2 text-sm text-muted hover:text-pink transition-colors mb-8">
         <span>&larr;</span> Back to Portfolio
       </Link>

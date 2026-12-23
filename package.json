@@ -5,6 +5,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "media": "node scripts/optimize-media.mjs",
+    "predev": "npm run media",
+    "prebuild": "npm run media",
+    "pretest": "npm run media",
     "dev": "next dev --turbopack",
     "build": "next build --webpack",
     "start": "node scripts/preview.mjs",
@@ -27,6 +31,7 @@
     "eslint": "^9.39.4",
     "eslint-config-next": "^16.2.1",
     "postcss": "^8.5.8",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.2.2",
     "typescript": "^6.0.2"
   }

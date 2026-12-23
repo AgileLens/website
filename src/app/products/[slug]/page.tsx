@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import SmartImage from '@/components/SmartImage';
 import { productMetadata } from '@/lib/project-content';
 import { notFound } from 'next/navigation';
 import { products, getProductBySlug, getAdjacentProducts } from '@/data/products';
@@ -29,9 +30,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     <div className="min-h-screen">
       {/* ── Hero ── */}
       <div className="relative h-[60vh] min-h-[400px] overflow-hidden">
-        <img
+        <SmartImage
           src={product.image}
           alt={product.name}
+          sizes="100vw"
+          priority
           className="absolute inset-0 w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/60 to-transparent" />

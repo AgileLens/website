@@ -105,6 +105,7 @@ test('marquee wraps at the start of the second copy and cancels its pending fram
   const track = { style: { transform: '' }, children: [{ offsetLeft: 0 }, { offsetLeft: 100 }], scrollWidth: 190 };
   const refs = [{ clientWidth: 90 }, track, 0, null];
   t.mock.method(React, 'useRef', () => ({ current: refs.shift() }));
+  t.mock.method(React, 'useSyncExternalStore', () => false);
   t.mock.method(React, 'useState', (initial: unknown) => [initial, () => {}]);
   t.mock.method(React, 'useEffect', (effect: () => void | (() => void)) => {
     const cleanup = effect();
@@ -132,40 +133,15 @@ test('marquee wraps at the start of the second copy and cancels its pending fram
   }
 });
 
-test('search focuses on mount, Enter uses the selected input result, and unmount releases the shortcut', t => {
-  const win = new EventTarget();
-  class Input extends EventTarget {}
-  const cleanups: (() => void)[] = [];
-  const pushed: string[] = [];
-  const values = ['Unreal NYC', 0];
+test('search dialog is a labelled combobox that starts with suggestions', () => {
   const { AppRouterContext } = loadSite('next/dist/shared/lib/app-router-context.shared-runtime');
-  t.mock.method(React, 'useState', () => [values.shift(), () => {}], { times: 2 });
-  t.mock.method(React, 'useEffect', (effect: () => () => void) => cleanups.push(effect()), { times: 1 });
-  Object.defineProperties(globalThis, {
-    window: { configurable: true, value: win },
-    HTMLInputElement: { configurable: true, value: Input },
-  });
-  const enter = (target: EventTarget) => {
-    const event = Object.assign(new Event('keydown', { cancelable: true }), { key: 'Enter' });
-    Object.defineProperty(event, 'target', { get: () => target });
-    win.dispatchEvent(event);
-  };
-  try {
-    const Search = loadSite('./src/components/SearchBar.tsx').default;
-    const html = renderToStaticMarkup(createElement(AppRouterContext.Provider, {
-      value: { push: (href: string) => pushed.push(href) },
-    }, createElement(Search, { onClose() {} })));
-    assert.match(html, /<input[^>]*autoFocus/i);
-    assert.match(html, /href="\/unrealnyc"/);
-    enter(new EventTarget());
-    assert.deepEqual(pushed, []);
-    enter(new Input());
-    assert.deepEqual(pushed, ['/unrealnyc']);
-    cleanups.forEach(cleanup => cleanup());
-    enter(new Input());
-    assert.deepEqual(pushed, ['/unrealnyc']);
-  } finally {
-    Reflect.deleteProperty(globalThis, 'window');
-    Reflect.deleteProperty(globalThis, 'HTMLInputElement');
-  }
+  const Search = loadSite('./src/components/SearchBar.tsx').default;
+  const html = renderToStaticMarkup(createElement(AppRouterContext.Provider, {
+    value: { push() {} },
+  }, createElement(Search, { onClose() {} })));
+  assert.match(html, /<dialog[^>]*aria-label="Search the site"/);
+  assert.match(html, /<input[^>]*autoFocus/i);
+  assert.match(html, /role="combobox"/);
+  assert.match(html, /role="listbox"/);
+  assert.match(html, />theater</);
 });

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import RevealBox from '@/components/RevealBox';
 import PhotoMarquee from '@/components/PhotoMarquee';
+import SmartImage from '@/components/SmartImage';
 import PastEventsGrid from '@/components/PastEventsGrid';
 
 export const metadata: Metadata = {
@@ -118,7 +119,7 @@ const FOLLOW_LINKS = [
 
 export default function UnrealNYCPage() {
   return (
-    <div className="relative">
+    <div className="relative overflow-x-clip">
       {/* Pink glow backdrop */}
       <div className="pink-glow absolute -top-20 -right-40 hidden md:block" aria-hidden="true" />
 
@@ -172,9 +173,11 @@ export default function UnrealNYCPage() {
 
           <RevealBox variant="reveal-scale" className="relative">
             <div className="aspect-[16/10] rounded-2xl overflow-hidden border border-border bg-surface flex items-center justify-center">
-              <img
+              <SmartImage
                 src="/unrealnyc/05.webp"
                 alt="Unreal NYC"
+                sizes="(min-width: 768px) 560px, 90vw"
+                priority
                 className="w-full h-full object-contain"
               />
             </div>
@@ -215,9 +218,9 @@ export default function UnrealNYCPage() {
             </p>
             <p className="text-sm">
               Per Epic Games&apos; guidance, we&apos;ve consolidated active organizing onto the official{' '}
-              <a className="text-pink hover:underline" href="https://communities.unrealengine.com/new-york/" target="_blank" rel="noopener noreferrer">Unreal Communities chapter</a>{' '}
+              <a className="text-pink underline" href="https://communities.unrealengine.com/new-york/" target="_blank" rel="noopener noreferrer">Unreal Communities chapter</a>{' '}
               and our{' '}
-              <a className="text-pink hover:underline" href="https://discord.gg/9A9NdW6DDA" target="_blank" rel="noopener noreferrer">Discord</a>.
+              <a className="text-pink underline" href="https://discord.gg/9A9NdW6DDA" target="_blank" rel="noopener noreferrer">Discord</a>.
               The Meetup archive remains live as a record of past gatherings.
             </p>
           </div>
@@ -327,7 +330,7 @@ export default function UnrealNYCPage() {
           <p className="text-muted mb-10">
             A snapshot of recent meetups. Recordings of select talks live on the{' '}
             <a
-              className="text-pink hover:underline"
+              className="text-pink underline"
               href="https://www.youtube.com/playlist?list=PLpC5Swh5jFZK-EafIStqWIu5SEOcj5d0i"
               target="_blank"
               rel="noopener noreferrer"

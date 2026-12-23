@@ -1,8 +1,10 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-
-import { bindLightbox } from '@/lib/lightbox';
+import { useState } from 'react';
+import Lightbox from '@/components/Lightbox';
+import LoopVideo from '@/components/LoopVideo';
+import SmartImage from '@/components/SmartImage';
+import { mediaInfo, mediaUrl } from '@/lib/media';
 
 interface ImageGalleryProps {
   images: string[];
@@ -10,31 +12,10 @@ interface ImageGalleryProps {
   captions?: Record<string, string>;
 }
 
+const zoom = 'w-full h-full object-cover transition-transform duration-300 hover:scale-105';
+
 export default function ImageGallery({ images, projectName, captions }: ImageGalleryProps) {
-  const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [currentIndex, setCurrentIndex] = useState(0);
-
-  const openLightbox = useCallback((index: number) => {
-    setCurrentIndex(index);
-    setLightboxOpen(true);
-  }, []);
-
-  const closeLightbox = useCallback(() => {
-    setLightboxOpen(false);
-  }, []);
-
-  const goNext = useCallback(() => {
-    setCurrentIndex((prev) => (prev + 1) % images.length);
-  }, [images.length]);
-
-  const goPrev = useCallback(() => {
-    setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
-  }, [images.length]);
-
-  useEffect(() => {
-    if (!lightboxOpen) return;
-    return bindLightbox(document, closeLightbox, step => step > 0 ? goNext() : goPrev());
-  }, [lightboxOpen, closeLightbox, goNext, goPrev]);
+  const [open, setOpen] = useState<number | null>(null);
 
   if (!images || images.length === 0) {
     return (
@@ -46,18 +27,21 @@ export default function ImageGallery({ images, projectName, captions }: ImageGal
     );
   }
 
+  const media = (src: string, alt: string, sizes: string, priority = false) => {
+    const video = mediaInfo(src)?.video;
+    return video
+      ? <LoopVideo src={video} poster={mediaUrl(src, 640)} label={alt} className={zoom} />
+      : <SmartImage src={src} alt={alt} sizes={sizes} priority={priority} className={zoom} />;
+  };
+
   return (
     <>
       <figure>
         <button type="button" aria-label={`Open ${projectName} gallery`}
           className="block w-full aspect-video rounded-xl overflow-hidden border border-border cursor-pointer"
-          onClick={() => openLightbox(0)}
+          onClick={() => setOpen(0)}
         >
-          <img
-            src={images[0]}
-            alt={projectName}
-            className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
-          />
+          {media(images[0], projectName, '(min-width: 1024px) 800px, 95vw', true)}
         </button>
         {captions?.[images[0]] && (
           <figcaption className="mt-2 text-sm text-muted">{captions[images[0]]}</figcaption>
@@ -67,16 +51,13 @@ export default function ImageGallery({ images, projectName, captions }: ImageGal
       {images.length > 1 && (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 mt-4">
           {images.slice(1).map((img, i) => (
-            <figure key={i}>
+            <figure key={img}>
               <button type="button"
+                aria-label={`View ${projectName} image ${i + 2}`}
                 className="block w-full aspect-video rounded-lg overflow-hidden border border-border cursor-pointer"
-                onClick={() => openLightbox(i + 1)}
+                onClick={() => setOpen(i + 1)}
               >
-                <img
-                  src={img}
-                  alt={`${projectName} - image ${i + 2}`}
-                  className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
-                />
+                {media(img, `${projectName} - image ${i + 2}`, '(min-width: 768px) 200px, 45vw')}
               </button>
               {captions?.[img] && (
                 <figcaption className="mt-2 text-sm text-muted">{captions[img]}</figcaption>
@@ -86,69 +67,15 @@ export default function ImageGallery({ images, projectName, captions }: ImageGal
         </div>
       )}
 
-      {/* Lightbox modal */}
-      {lightboxOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90"
-          onClick={closeLightbox}
-        >
-          {/* Close button */}
-          <button
-            onClick={closeLightbox}
-            className="absolute top-4 right-4 text-white/70 hover:text-white text-3xl z-50 w-10 h-10 flex items-center justify-center"
-            aria-label="Close lightbox"
-          >
-            x
-          </button>
-
-          {/* Previous */}
-          {images.length > 1 && (
-            <button
-              onClick={(e) => { e.stopPropagation(); goPrev(); }}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white text-4xl z-50 w-12 h-12 flex items-center justify-center"
-              aria-label="Previous image"
-            >
-              &lsaquo;
-            </button>
-          )}
-
-          {/* Image */}
-          <figure
-            className="max-w-[90vw] max-h-[90vh] flex flex-col items-center justify-center"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <img
-              src={images[currentIndex]}
-              alt={`${projectName} - image ${currentIndex + 1}`}
-              className={captions?.[images[currentIndex]]
-                ? 'max-w-full max-h-[75vh] object-contain rounded-lg'
-                : 'max-w-full max-h-[85vh] object-contain rounded-lg'}
-            />
-            {captions?.[images[currentIndex]] && (
-              <figcaption className="px-8 pt-3 text-center text-sm text-white">
-                {captions[images[currentIndex]]}
-              </figcaption>
-            )}
-          </figure>
-
-          {/* Next */}
-          {images.length > 1 && (
-            <button
-              onClick={(e) => { e.stopPropagation(); goNext(); }}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-white/70 hover:text-white text-4xl z-50 w-12 h-12 flex items-center justify-center"
-              aria-label="Next image"
-            >
-              &rsaquo;
-            </button>
-          )}
-
-          {/* Counter */}
-          {images.length > 1 && (
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white/50 text-sm">
-              {currentIndex + 1} / {images.length}
-            </div>
-          )}
-        </div>
+      {open !== null && (
+        <Lightbox
+          images={images}
+          index={open}
+          label={projectName}
+          caption={captions?.[images[open]]}
+          onMove={step => setOpen(i => i === null ? null : (i + step + images.length) % images.length)}
+          onClose={() => setOpen(null)}
+        />
       )}
     </>
   );

@@ -62,7 +62,7 @@ test('the rendered event marquee loads both copies of each photo and the feature
   const html = renderToStaticMarkup(createElement(loadSite('./src/app/unrealnyc/page.tsx').default));
   const sources = [...html.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/g)].map(m => m[1]);
   sources.forEach(checkAsset);
-  const photos = sources.filter(s => s.startsWith('/unrealnyc/photos/'));
+  const photos = sources.filter(s => s.startsWith('/_media/unrealnyc/photos/'));
   assert.ok(photos.length >= 2);
   assert.deepEqual(photos.slice(0, photos.length / 2), photos.slice(photos.length / 2));
   assert.match(html, /Past event/);
