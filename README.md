@@ -161,6 +161,9 @@ ffmpeg -i 02.gif -an -c:v libx264 -crf 26 -pix_fmt yuv420p \
   -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -movflags +faststart 02.mp4
 ```
 
+If the GIF has transparency, lay it over the page color (`#101011`) first, or
+the video will show white there.
+
 ## Search
 
 The header search (also `/` or Ctrl/Cmd+K) and the portfolio search box share

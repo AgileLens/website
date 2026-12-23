@@ -5,7 +5,7 @@
 //   public/portfolio/x/01.jpg  ->  public/_media/portfolio/x/01.jpg-640.webp ...
 //
 // An animated GIF with an .mp4 of the same name beside it is played as that
-// video on the site; the derivative is its still first frame.
+// video on the site; the derivative is a still from the middle of it.
 import { createHash } from 'node:crypto';
 import { copyFile, mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { availableParallelism } from 'node:os';
@@ -24,7 +24,7 @@ const FILES = ['sxsw-2026.jpg'];
 const RASTER = /\.(jpe?g|png|gif|webp|avif)$/i;
 const WIDTHS = [160, 320, 640, 960, 1280, 2000];
 const QUALITY = 78;
-const SETTINGS = `v1 q${QUALITY}`;
+const SETTINGS = `v2 q${QUALITY}`;
 
 async function walk(dir) {
   const entries = await readdir(dir, { withFileTypes: true }).catch(() => []);
@@ -49,13 +49,15 @@ async function processImage(file) {
   const largest = Math.min(width, WIDTHS.at(-1));
   // Skip sizes within 15% of the largest one; they would save almost nothing.
   const widths = [...WIDTHS.filter(w => w < largest * 0.85), largest];
+  // Animations often open on a blank frame, so the still is taken mid-way.
+  const still = Math.floor((meta.pages ?? 1) / 2);
   const hash = createHash('sha1').update(input).update(SETTINGS).digest('hex');
 
   for (const w of widths) {
     const cached = join(cacheDir, `${hash}-${w}.webp`);
     if (!(await exists(cached))) {
       const tmp = `${cached}.${process.pid}.tmp`;
-      await sharp(input).rotate().resize({ width: w, withoutEnlargement: true })
+      await sharp(input, { page: still }).rotate().resize({ width: w, withoutEnlargement: true })
         .webp({ quality: QUALITY }).toFile(tmp);
       await rename(tmp, cached);
     }
