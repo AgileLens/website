@@ -38,6 +38,10 @@ async function processImage(file) {
   const url = '/' + relative(publicDir, file).split(sep).join('/');
   const input = await readFile(file);
   const meta = await sharp(input).metadata();
+  const video = file.replace(/\.gif$/i, '.mp4');
+  const hasVideo = video !== file && await exists(video);
+  // A derivative would freeze an animation, so without a video it stays as is.
+  if ((meta.pages ?? 1) > 1 && !hasVideo) return null;
   // EXIF orientations 5-8 swap the displayed width and height.
   const turned = (meta.orientation ?? 1) >= 5;
   const width = turned ? meta.height : meta.width;
@@ -61,8 +65,7 @@ async function processImage(file) {
   }
 
   const entry = { w: width, h: height, sizes: widths };
-  const video = file.replace(/\.gif$/i, '.mp4');
-  if (video !== file && await exists(video)) entry.video = url.replace(/\.gif$/i, '.mp4');
+  if (hasVideo) entry.video = url.replace(/\.gif$/i, '.mp4');
   return [url, entry];
 }
 
@@ -79,7 +82,8 @@ await Promise.all(Array.from({ length: availableParallelism() }, async () => {
   while (next < files.length) {
     const file = files[next++];
     try {
-      results.push(await processImage(file));
+      const result = await processImage(file);
+      if (result) results.push(result);
     } catch (error) {
       // An unreadable image is served as the original instead of failing the build.
       failures.push(`${relative(root, file)}: ${error.message}`);

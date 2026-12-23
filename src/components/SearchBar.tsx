@@ -67,7 +67,9 @@ export default function SearchBar({ onClose }: { onClose: () => void }) {
       ref={dialogRef}
       aria-label="Search the site"
       className="search-dialog"
-      onClose={onClose}
+      // Ignore the event if the dialog has been reopened since (React's
+      // development double-mount does exactly that).
+      onClose={e => { if (!e.currentTarget.open) onClose(); }}
       // A click on the dialog element itself is a click on the backdrop.
       onClick={e => { if (e.target === e.currentTarget) onClose(); }}
     >

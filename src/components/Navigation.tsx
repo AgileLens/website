@@ -59,7 +59,7 @@ function NavigationMenu({ pathname }: { pathname: string }) {
       const target = e.target as HTMLElement | null;
       const inField = target && (/^(input|textarea|select)$/i.test(target.tagName) || target.isContentEditable);
       const slash = e.key === '/' && !inField && !e.metaKey && !e.ctrlKey && !e.altKey;
-      const commandK = e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey);
+      const commandK = e.key?.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey);
       if ((slash || commandK) && !searchOpen && !document.querySelector('dialog[open]')) {
         e.preventDefault();
         openSearch();
