@@ -1571,7 +1571,7 @@ import * as THREE from 'three';
     // hatch, wired to an explicit button, for when you actually want a wide view.
   }
   function rebuildHeadHitMesh() {
-    if (headHitMesh) { world.remove(headHitMesh); headHitMesh.geometry.dispose(); headHitMesh.material.dispose(); headHitMesh = null; }
+    if (headHitMesh) { world.remove(headHitMesh); headHitMesh.dispose(); headHitMesh.geometry.dispose(); headHitMesh.material.dispose(); headHitMesh = null; }
     if (!sightlineCfg.showHeads || !headSeats.length) return;
     const geo = new THREE.SphereGeometry(0.24, 8, 6); // hit radius a touch bigger than the visual head blob — easier to click
     const mat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
@@ -1602,7 +1602,16 @@ import * as THREE from 'three';
     if (!oscEl) return;
     const d = document.createElement('div');
     d.className = 'osc-line';
-    d.innerHTML = '<span class="a">' + addr + '</span>' + (args !== undefined ? ' <span class="g">' + args + '</span>' : '');
+    const address = document.createElement('span');
+    address.className = 'a';
+    address.textContent = addr;
+    d.append(address);
+    if (args !== undefined) {
+      const value = document.createElement('span');
+      value.className = 'g';
+      value.textContent = args;
+      d.append(' ', value);
+    }
     oscEl.prepend(d);
     while (oscEl.children.length > 9) oscEl.removeChild(oscEl.lastChild);
   }
@@ -1647,6 +1656,7 @@ import * as THREE from 'three';
     const src = AC.createBufferSource(); src.buffer = buf; src.loop = true;
     const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380;
     src.connect(lp); lp.connect(bed); src.start();
+    tuningNodes.push(src);
     [438.8, 440, 441.3, 220].forEach((f, i) => {
       const o = AC.createOscillator(); o.type = 'sine'; o.frequency.value = f;
       const g = AC.createGain(); g.gain.value = i === 3 ? 0.012 : 0.02;
@@ -1660,7 +1670,9 @@ import * as THREE from 'three';
     if (!bed) return;
     const b = bed; bed = null;
     b.gain.linearRampToValueAtTime(0.0001, AC.currentTime + 1.8);
-    setTimeout(() => { try { b.disconnect(); } catch (e) {} tuningNodes = []; }, 2200);
+    for (const source of tuningNodes) source.stop(AC.currentTime + 1.8);
+    tuningNodes = [];
+    setTimeout(() => b.disconnect(), 2200);
     osc('/audio/preshow', 'off');
   }
   function swell() { // the build chord — an A rising out of the tuning note

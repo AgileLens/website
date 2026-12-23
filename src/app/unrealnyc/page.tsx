@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     'Unreal NYC is the New York City community for Unreal Engine creators. Lead organizer: Agile Lens. 1,400+ members. Monthly meetups across games, animation, film, broadcast, and live events.',
 };
 
-const NEXT_EVENT = {
+const FEATURED_EVENT = {
   title: 'NY Tech Week Demo Day',
   hostedBy: 'Hosted by Epic Games',
   date: 'Thursday, June 4, 2026',
@@ -141,7 +141,7 @@ export default function UnrealNYCPage() {
                 href="#next-event"
                 className="btn-gradient px-6 py-3 rounded-full text-sm font-semibold text-white"
               >
-                Next event &rarr;
+                Featured event &rarr;
               </a>
               <a
                 href="https://discord.gg/9A9NdW6DDA"
@@ -224,41 +224,41 @@ export default function UnrealNYCPage() {
         </RevealBox>
       </section>
 
-      {/* NEXT EVENT */}
+      {/* FEATURED EVENT */}
       <section id="next-event" className="max-w-7xl mx-auto px-6 py-16 scroll-mt-24">
         <RevealBox>
-          <div className="text-xs uppercase tracking-wider text-pink font-semibold mb-3">Next up</div>
-          <h2 className="text-3xl md:text-5xl font-black mb-8">{NEXT_EVENT.title}</h2>
+          <div className="text-xs uppercase tracking-wider text-pink font-semibold mb-3">Past event</div>
+          <h2 className="text-3xl md:text-5xl font-black mb-8">{FEATURED_EVENT.title}</h2>
           <div className="rounded-2xl border border-border bg-surface p-8 md:p-12 grid md:grid-cols-[1.5fr_1fr] gap-10">
             <div>
-              <div className="text-xs uppercase tracking-wider text-muted mb-2">{NEXT_EVENT.hostedBy}</div>
-              <div className="text-2xl md:text-3xl font-bold mb-1">{NEXT_EVENT.date}</div>
-              <div className="text-muted mb-6">{NEXT_EVENT.time}</div>
+              <div className="text-xs uppercase tracking-wider text-muted mb-2">{FEATURED_EVENT.hostedBy}</div>
+              <div className="text-2xl md:text-3xl font-bold mb-1">{FEATURED_EVENT.date}</div>
+              <div className="text-muted mb-6">{FEATURED_EVENT.time}</div>
               <div className="text-sm text-muted mb-6">
                 <div className="text-xs uppercase tracking-wider mb-1">Venue</div>
-                <div className="text-text font-medium">{NEXT_EVENT.venue}</div>
+                <div className="text-text font-medium">{FEATURED_EVENT.venue}</div>
               </div>
-              <p className="text-muted leading-relaxed">{NEXT_EVENT.blurb}</p>
+              <p className="text-muted leading-relaxed">{FEATURED_EVENT.blurb}</p>
             </div>
             <div className="flex flex-col gap-3 md:justify-center">
               <a
-                href={NEXT_EVENT.rsvpUe}
+                href={FEATURED_EVENT.rsvpUe}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-gradient px-6 py-3 rounded-full text-sm font-semibold text-white text-center"
               >
-                RSVP on Unreal Communities
+                View on Unreal Communities
               </a>
               <a
-                href={NEXT_EVENT.rsvpPartiful}
+                href={FEATURED_EVENT.rsvpPartiful}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-6 py-3 rounded-full text-sm font-semibold border border-border text-text hover:border-pink/60 transition-colors text-center"
               >
-                RSVP on Partiful
+                View on Partiful
               </a>
               <p className="text-xs text-muted text-center mt-1">
-                Approval required. Both links go to the same event.
+                Both links go to the June 2026 event.
               </p>
             </div>
           </div>

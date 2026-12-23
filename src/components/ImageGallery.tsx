@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback } from 'react';
 
+import { bindLightbox } from '@/lib/lightbox';
+
 interface ImageGalleryProps {
   images: string[];
   projectName: string;
@@ -31,13 +33,7 @@ export default function ImageGallery({ images, projectName, captions }: ImageGal
 
   useEffect(() => {
     if (!lightboxOpen) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeLightbox();
-      if (e.key === 'ArrowRight') goNext();
-      if (e.key === 'ArrowLeft') goPrev();
-    };
-    window.addEventListener('keydown', handler);
-    return () => window.removeEventListener('keydown', handler);
+    return bindLightbox(document, closeLightbox, step => step > 0 ? goNext() : goPrev());
   }, [lightboxOpen, closeLightbox, goNext, goPrev]);
 
   if (!images || images.length === 0) {
@@ -53,8 +49,8 @@ export default function ImageGallery({ images, projectName, captions }: ImageGal
   return (
     <>
       <figure>
-        <div
-          className="w-full aspect-video rounded-xl overflow-hidden border border-border cursor-pointer"
+        <button type="button" aria-label={`Open ${projectName} gallery`}
+          className="block w-full aspect-video rounded-xl overflow-hidden border border-border cursor-pointer"
           onClick={() => openLightbox(0)}
         >
           <img
@@ -62,7 +58,7 @@ export default function ImageGallery({ images, projectName, captions }: ImageGal
             alt={projectName}
             className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
           />
-        </div>
+        </button>
         {captions?.[images[0]] && (
           <figcaption className="mt-2 text-sm text-muted">{captions[images[0]]}</figcaption>
         )}
@@ -72,8 +68,8 @@ export default function ImageGallery({ images, projectName, captions }: ImageGal
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 mt-4">
           {images.slice(1).map((img, i) => (
             <figure key={i}>
-              <div
-                className="aspect-video rounded-lg overflow-hidden border border-border cursor-pointer"
+              <button type="button"
+                className="block w-full aspect-video rounded-lg overflow-hidden border border-border cursor-pointer"
                 onClick={() => openLightbox(i + 1)}
               >
                 <img
@@ -81,7 +77,7 @@ export default function ImageGallery({ images, projectName, captions }: ImageGal
                   alt={`${projectName} - image ${i + 2}`}
                   className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
                 />
-              </div>
+              </button>
               {captions?.[img] && (
                 <figcaption className="mt-2 text-sm text-muted">{captions[img]}</figcaption>
               )}

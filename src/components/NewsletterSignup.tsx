@@ -1,33 +1,24 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Script from 'next/script';
 
-function showSuccess() {
-  const form = document.querySelector('.ml-subscribe-form-39575133 .row-form') as HTMLElement;
-  const success = document.querySelector('.ml-subscribe-form-39575133 .row-success') as HTMLElement;
-  if (form) form.style.display = 'none';
-  if (success) success.style.display = '';
+import { bindNewsletter } from '@/lib/forms';
+
+declare global {
+  interface Window { ml_webform_success_39575133?: () => void }
 }
 
 export default function NewsletterSignup() {
+  const [submitted, setSubmitted] = useState(false);
   useEffect(() => {
-    (window as any).ml_webform_success_39575133 = showSuccess;
-    fetch('https://assets.mailerlite.com/jsonp/2179151/forms/184118159004927824/takel');
+    const unbind = bindNewsletter(window, () => setSubmitted(true));
+    const controller = new AbortController();
+    fetch('https://assets.mailerlite.com/jsonp/2179151/forms/184118159004927824/takel', {
+      signal: controller.signal,
+    }).catch(() => { /* An unavailable analytics endpoint does not block signup. */ });
+    return () => { controller.abort(); unbind(); };
   }, []);
-
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const data = new FormData(form);
-    data.append('ml-submit', '1');
-    try {
-      await fetch(form.action, { method: 'POST', body: data, mode: 'no-cors' });
-    } catch {
-      // no-cors fetch always throws on response read — that's fine
-    }
-    showSuccess();
-  }
 
   return (
     <>
@@ -258,7 +249,7 @@ export default function NewsletterSignup() {
         <div className="ml-form-align-center">
           <div className="ml-form-embedWrapper embedForm">
 
-            <div className="ml-form-embedBody ml-form-embedBodyHorizontal row-form">
+            <div className="ml-form-embedBody ml-form-embedBodyHorizontal row-form" style={{ display: submitted ? 'none' : undefined }}>
               <div className="ml-form-embedContent">
                 <h4>Be the first to hear about our events!</h4>
                 <p>Whether it&apos;s a meetup, show, demo, or beta test, our newsletter subscribers are the first to know. Sign up here for our monthly announcements.</p>
@@ -269,7 +260,8 @@ export default function NewsletterSignup() {
                 action="https://assets.mailerlite.com/jsonp/2179151/forms/184118159004927824/subscribe"
                 data-code=""
                 method="post"
-                onSubmit={handleSubmit}
+                target="_blank"
+                rel="noopener"
               >
                 <div className="ml-form-formContent horozintalForm">
                   <div className="ml-form-horizontalRow">
@@ -278,6 +270,7 @@ export default function NewsletterSignup() {
                         <div className="ml-field-group ml-field-email ml-validate-email ml-validate-required">
                           <input
                             type="email"
+                            required
                             className="form-control"
                             name="fields[email]"
                             placeholder="Email"
@@ -310,7 +303,7 @@ export default function NewsletterSignup() {
               </form>
             </div>
 
-            <div className="ml-form-successBody row-success" style={{ display: 'none' }}>
+            <div className="ml-form-successBody row-success" style={{ display: submitted ? undefined : 'none' }}>
               <div className="ml-form-successContent">
                 <h4>Thank you!</h4>
                 <p>You have successfully joined our subscriber list.</p>

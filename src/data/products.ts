@@ -133,6 +133,7 @@ export function getProductBySlug(slug: string): Product | undefined {
 
 export function getAdjacentProducts(slug: string): { prev: Product | null; next: Product | null } {
   const idx = products.findIndex((p) => p.slug === slug);
+  if (idx === -1) return { prev: null, next: null };
   return {
     prev: idx > 0 ? products[idx - 1] : null,
     next: idx < products.length - 1 ? products[idx + 1] : null,

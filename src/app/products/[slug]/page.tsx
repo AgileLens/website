@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { productMetadata } from '@/lib/project-content';
 import { notFound } from 'next/navigation';
 import { products, getProductBySlug, getAdjacentProducts } from '@/data/products';
 
@@ -9,11 +10,8 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const product = getProductBySlug(slug);
-  if (!product) return {};
-  return {
-    title: `${product.name} — Agile Lens`,
-    description: product.description,
-  };
+  if (!product) notFound();
+  return productMetadata(product);
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -103,7 +101,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <div className="bg-card border border-border rounded-2xl p-8">
               <h3 className="font-bold text-lg mb-3">Interested in {product.name}?</h3>
               <p className="text-muted text-sm leading-relaxed mb-6">
-                Tell us about your project and we'll find the right fit for your needs.
+                Tell us about your project and we&apos;ll find the right fit for your needs.
               </p>
               <Link
                 href="/contact"
