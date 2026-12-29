@@ -1,38 +1,42 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Script from 'next/script';
 
-function showSuccess() {
-  const form = document.querySelector('.ml-subscribe-form-39575133 .row-form') as HTMLElement;
-  const success = document.querySelector('.ml-subscribe-form-39575133 .row-success') as HTMLElement;
-  if (form) form.style.display = 'none';
-  if (success) success.style.display = '';
+import { bindNewsletter } from '@/lib/forms';
+
+declare global {
+  interface Window { ml_webform_success_39575133?: () => void }
 }
 
 export default function NewsletterSignup() {
+  const [submitted, setSubmitted] = useState(false);
+  // MailerLite's fonts and script are large, so they wait until the form is close.
+  const [near, setNear] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    (window as any).ml_webform_success_39575133 = showSuccess;
-    fetch('https://assets.mailerlite.com/jsonp/2179151/forms/184118159004927824/takel');
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setNear(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '600px 0px' });
+    if (containerRef.current) observer.observe(containerRef.current);
+    return () => observer.disconnect();
   }, []);
-
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const data = new FormData(form);
-    data.append('ml-submit', '1');
-    try {
-      await fetch(form.action, { method: 'POST', body: data, mode: 'no-cors' });
-    } catch {
-      // no-cors fetch always throws on response read — that's fine
-    }
-    showSuccess();
-  }
+  useEffect(() => {
+    const unbind = bindNewsletter(window, () => setSubmitted(true));
+    const controller = new AbortController();
+    fetch('https://assets.mailerlite.com/jsonp/2179151/forms/184118159004927824/takel', {
+      signal: controller.signal,
+    }).catch(() => { /* An unavailable analytics endpoint does not block signup. */ });
+    return () => { controller.abort(); unbind(); };
+  }, []);
 
   return (
     <>
+      {near && <link rel="stylesheet" href="https://assets.mlcdn.com/fonts.css?version=1775464" />}
       <style>{`
-        @import url("https://assets.mlcdn.com/fonts.css?version=1775464");
         .ml-form-embedSubmitLoad {
           display: inline-block;
           width: 20px;
@@ -107,8 +111,8 @@ export default function NewsletterSignup() {
           text-align: left;
           margin: 0 0 20px 0;
         }
-        #mlb2-39575133.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent h4,
-        #mlb2-39575133.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent h4 {
+        #mlb2-39575133.ml-form-embedContainer .ml-form-embedWrapper .ml-form-embedBody .ml-form-embedContent h2,
+        #mlb2-39575133.ml-form-embedContainer .ml-form-embedWrapper .ml-form-successBody .ml-form-successContent h2 {
           color: #f0dfdf;
           font-family: 'Open Sans', Arial, Helvetica, sans-serif;
           font-size: 30px;
@@ -254,13 +258,13 @@ export default function NewsletterSignup() {
         }
       `}</style>
 
-      <div id="mlb2-39575133" className="ml-form-embedContainer ml-subscribe-form ml-subscribe-form-39575133">
+      <div ref={containerRef} id="mlb2-39575133" className="ml-form-embedContainer ml-subscribe-form ml-subscribe-form-39575133">
         <div className="ml-form-align-center">
           <div className="ml-form-embedWrapper embedForm">
 
-            <div className="ml-form-embedBody ml-form-embedBodyHorizontal row-form">
+            <div className="ml-form-embedBody ml-form-embedBodyHorizontal row-form" style={{ display: submitted ? 'none' : undefined }}>
               <div className="ml-form-embedContent">
-                <h4>Be the first to hear about our events!</h4>
+                <h2>Be the first to hear about our events!</h2>
                 <p>Whether it&apos;s a meetup, show, demo, or beta test, our newsletter subscribers are the first to know. Sign up here for our monthly announcements.</p>
               </div>
 
@@ -269,7 +273,8 @@ export default function NewsletterSignup() {
                 action="https://assets.mailerlite.com/jsonp/2179151/forms/184118159004927824/subscribe"
                 data-code=""
                 method="post"
-                onSubmit={handleSubmit}
+                target="_blank"
+                rel="noopener"
               >
                 <div className="ml-form-formContent horozintalForm">
                   <div className="ml-form-horizontalRow">
@@ -278,6 +283,7 @@ export default function NewsletterSignup() {
                         <div className="ml-field-group ml-field-email ml-validate-email ml-validate-required">
                           <input
                             type="email"
+                            required
                             className="form-control"
                             name="fields[email]"
                             placeholder="Email"
@@ -310,9 +316,9 @@ export default function NewsletterSignup() {
               </form>
             </div>
 
-            <div className="ml-form-successBody row-success" style={{ display: 'none' }}>
+            <div className="ml-form-successBody row-success" style={{ display: submitted ? undefined : 'none' }}>
               <div className="ml-form-successContent">
-                <h4>Thank you!</h4>
+                <h2>Thank you!</h2>
                 <p>You have successfully joined our subscriber list.</p>
               </div>
             </div>
@@ -321,10 +327,12 @@ export default function NewsletterSignup() {
         </div>
       </div>
 
-      <Script
-        src="https://groot.mailerlite.com/js/w/webforms.min.js?v95037e5bac78f29ed026832ca21a7c7b"
-        strategy="afterInteractive"
-      />
+      {near && (
+        <Script
+          src="https://groot.mailerlite.com/js/w/webforms.min.js?v95037e5bac78f29ed026832ca21a7c7b"
+          strategy="afterInteractive"
+        />
+      )}
     </>
   );
 }

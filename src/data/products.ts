@@ -28,7 +28,7 @@ export const products: Product[] = [
       'Drives pre-sales by letting buyers walk the space',
     ],
     image:
-      'https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57/68f7ab0c726658f5fdb8f437_FSLA-Boathouse.png',
+      '/home/about-boathouse.png',
   },
   {
     slug: 'blueprint-immersive',
@@ -47,7 +47,7 @@ export const products: Product[] = [
       'Real-time spatial feedback during design review',
     ],
     image:
-      'https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57/68ef32e1a167946204a6770e_blueprint3.avif',
+      '/home/blueprint.avif',
   },
   {
     slug: 'floor-tour',
@@ -84,7 +84,7 @@ export const products: Product[] = [
       'Battle-tested at luxury activations and public events',
     ],
     image:
-      'https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57/68f7a77310538a13ec8f9d28_NYC-Holodeck_Cropped.png',
+      '/home/holodeck.png',
     deckUrl: '/decks/holodeck-anywhere/',
   },
   {
@@ -104,7 +104,7 @@ export const products: Product[] = [
       'Streamlines complex multi-actor coordination',
     ],
     image:
-      'https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57/68f7d774d50595d5e99566ba_rsc-cropped.png',
+      '/home/stage-presence.png',
   },
   {
     slug: 'performr',
@@ -123,7 +123,7 @@ export const products: Product[] = [
       'Designed for performers, not just engineers',
     ],
     image:
-      'https://cdn.prod.website-files.com/68d9482320210cfdb85c1d57/68f7a2f04c60eb921038d52d_XmasCarol_Scrooge-Future.jpg',
+      '/home/performr.jpg',
   },
 ];
 
@@ -133,6 +133,7 @@ export function getProductBySlug(slug: string): Product | undefined {
 
 export function getAdjacentProducts(slug: string): { prev: Product | null; next: Product | null } {
   const idx = products.findIndex((p) => p.slug === slug);
+  if (idx === -1) return { prev: null, next: null };
   return {
     prev: idx > 0 ? products[idx - 1] : null,
     next: idx < products.length - 1 ? products[idx + 1] : null,

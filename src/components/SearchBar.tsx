@@ -1,218 +1,170 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { projects } from '@/data/projects';
+import { mediaUrl } from '@/lib/media';
+import { search } from '@/lib/search';
+import { siteIndex } from '@/lib/site-index';
 
-type Hit = {
-  href: string;
-  title: string;
-  group: 'Project' | 'Team' | 'Product' | 'Page';
-  subtitle?: string;
-  score: number;
-};
+const SUGGESTIONS = ['theater', 'holodeck', 'architecture', 'motion capture', 'MetaHuman', 'museum'];
+const LIMIT = 12;
 
-const team = [
-  { name: 'Alex Coulombe', role: 'CEO' },
-  { name: 'Joshua Dachs', role: 'President' },
-  { name: 'Yu-Jun Yeh (Jun)', role: 'Sr. Creative Technologist' },
-  { name: 'Kevin Laibson', role: 'Sr. Experience Director' },
-  { name: 'Henry Keyser', role: 'Managing Director' },
-  { name: 'Dante Cameron', role: 'Technical Artist' },
-  { name: 'Marshall Nowak', role: 'R&D Creative Tech Consultant' },
-  { name: 'Ari Tarr', role: 'Performance and AI Consultant' },
-  { name: 'Zander Leff', role: 'Technical Artist' },
-  { name: 'Peter Zhang', role: 'Product Designer' },
-  { name: 'Yidan Hu', role: 'Media and AI Consultant' },
-  { name: 'Saurabh Saxena', role: 'Engineering Consultant' },
-  { name: 'Whitt Sellers', role: 'Creative Technologist' },
-  { name: 'Bridget Jones', role: 'Admin / HR' },
-  { name: 'Arnold Ragins', role: 'Billing Coordinator' },
-  { name: 'Fay Chang', role: 'Accounting Coordinator' },
-  { name: 'Elizabeth Coulombe', role: 'Operations Strategist' },
-];
-
-const products = [
-  { name: 'Hyperreal Estate', group: 'Pre-construction', slug: 'hyperreal-estate' },
-  { name: 'Blueprint Immersive', group: 'Pre-construction', slug: 'blueprint-immersive' },
-  { name: 'Floor Tour', group: 'Pre-construction', slug: 'floor-tour' },
-  { name: 'Holodeck Anywhere', group: 'Entertainment', slug: 'holodeck-anywhere' },
-  { name: 'Stage Presence', group: 'Entertainment', slug: 'stage-presence' },
-  { name: 'PerforMR', group: 'Entertainment', slug: 'performr' },
-];
-
-const pages = [
-  { title: 'Home', href: '/' },
-  { title: 'Portfolio', href: '/portfolio' },
-  { title: 'Unreal NYC', href: '/unrealnyc' },
-  { title: 'Team', href: '/team' },
-  { title: 'Contact', href: '/contact' },
-];
-
-function score(haystack: string, needle: string): number {
-  if (!haystack) return 0;
-  const h = haystack.toLowerCase();
-  const n = needle.toLowerCase();
-  if (h === n) return 100;
-  if (h.startsWith(n)) return 80;
-  const idx = h.indexOf(n);
-  if (idx === 0) return 70;
-  if (idx > 0) return 50 - Math.min(40, idx);
-  return 0;
-}
-
-function search(q: string): Hit[] {
-  const trimmed = q.trim();
-  if (!trimmed) return [];
-  const hits: Hit[] = [];
-
-  for (const p of projects) {
-    if (p.hidden) continue;
-    if (p.status !== 'Completed' && p.status !== 'Ongoing') continue;
-    const s = Math.max(
-      score(p.name, trimmed),
-      score(p.clients, trimmed),
-      score(p.tech, trimmed),
-      score(p.category1, trimmed),
-      score(p.category2, trimmed),
-      score(p.overview, trimmed) * 0.6,
-    );
-    if (s > 0) {
-      hits.push({
-        href: p.href || `/portfolio/${p.slug}`,
-        title: p.name,
-        group: 'Project',
-        subtitle: [p.category1, p.yearCompleted || p.yearStarted].filter(Boolean).join(' • '),
-        score: s + (p.featured ? 5 : 0),
-      });
-    }
-  }
-
-  for (const t of team) {
-    const s = Math.max(score(t.name, trimmed), score(t.role, trimmed) * 0.7);
-    if (s > 0) hits.push({ href: '/team', title: t.name, group: 'Team', subtitle: t.role, score: s });
-  }
-
-  for (const pr of products) {
-    const s = Math.max(score(pr.name, trimmed), score(pr.group, trimmed) * 0.6);
-    if (s > 0) hits.push({ href: `/products/${pr.slug}`, title: pr.name, group: 'Product', subtitle: pr.group, score: s });
-  }
-
-  for (const pg of pages) {
-    const s = score(pg.title, trimmed);
-    if (s > 0) hits.push({ href: pg.href, title: pg.title, group: 'Page', score: s });
-  }
-
-  return hits.sort((a, b) => b.score - a.score).slice(0, 12);
-}
-
-export default function SearchBar({
-  open,
-  onClose,
-}: {
-  open: boolean;
-  onClose: () => void;
-}) {
+/** Site-wide search in a modal dialog. Loaded on demand by Navigation. */
+export default function SearchBar({ onClose }: { onClose: () => void }) {
   const [q, setQ] = useState('');
   const [active, setActive] = useState(0);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
+  const listId = useId();
 
-  const hits = useMemo(() => search(q), [q]);
-
-  useEffect(() => {
-    if (open) {
-      setQ('');
-      setActive(0);
-      requestAnimationFrame(() => inputRef.current?.focus());
-    }
-  }, [open]);
+  const { hits, partial } = useMemo(() => search(siteIndex(), q), [q]);
+  const shown = hits.slice(0, LIMIT);
+  const projectCount = hits.filter(h => h.doc.group === 'Project').length;
+  const typed = q.trim() !== '';
+  const optionId = (i: number) => `${listId}-${i}`;
 
   useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        setActive(i => Math.min(i + 1, Math.max(0, hits.length - 1)));
-      }
-      if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        setActive(i => Math.max(0, i - 1));
-      }
-      if (e.key === 'Enter' && hits[active]) {
-        onClose();
-        router.push(hits[active].href);
-      }
+    const dialog = dialogRef.current;
+    dialog?.showModal();
+    inputRef.current?.focus();
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = overflow;
+      dialog?.close();
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, hits, active, onClose, router]);
+  }, []);
 
-  if (!open) return null;
+  useEffect(() => {
+    document.getElementById(optionId(active))?.scrollIntoView({ block: 'nearest' });
+  });
+
+  function type(value: string) {
+    setQ(value);
+    setActive(0);
+  }
+
+  function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'Escape') {
+      // A search field would otherwise spend the first press clearing itself.
+      e.preventDefault();
+      onClose();
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const step = e.key === 'ArrowDown' ? 1 : -1;
+      setActive(i => Math.max(0, Math.min(i + step, shown.length - 1)));
+    } else if (e.key === 'Enter' && !e.nativeEvent.isComposing && shown[active]) {
+      e.preventDefault();
+      onClose();
+      router.push(shown[active].doc.href);
+    }
+  }
 
   return (
-    <div className="absolute inset-x-0 top-0 z-50 search-panel">
-      <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm"
-        onClick={onClose}
-        aria-hidden
-      />
-      <div className="relative bg-bg/95 backdrop-blur-md border-b border-border">
-        <div className="max-w-[1400px] mx-auto px-6 md:px-12 h-20 flex items-center gap-4">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-pink shrink-0">
+    <dialog
+      ref={dialogRef}
+      aria-label="Search the site"
+      className="search-dialog"
+      // Ignore the event if the dialog has been reopened since (React's
+      // development double-mount does exactly that).
+      onClose={e => { if (!e.currentTarget.open) onClose(); }}
+      // A click on the dialog element itself is a click on the backdrop.
+      onClick={e => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div className="bg-bg border border-border rounded-2xl overflow-hidden flex flex-col max-h-full">
+        <div className="flex items-center gap-3 px-4 border-b border-border">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-pink shrink-0">
             <circle cx="11" cy="11" r="7" />
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>
           <input
             ref={inputRef}
-            value={q}
-            onChange={e => { setQ(e.target.value); setActive(0); }}
-            placeholder="Search projects, team, products…"
-            className="flex-1 bg-transparent outline-none text-lg placeholder:text-muted text-text"
+            autoFocus
+            type="search"
+            role="combobox"
+            aria-expanded={shown.length > 0}
+            aria-controls={listId}
+            aria-activedescendant={shown[active] ? optionId(active) : undefined}
+            aria-autocomplete="list"
             aria-label="Search"
+            autoComplete="off"
+            spellCheck={false}
+            enterKeyHint="go"
+            value={q}
+            onChange={e => type(e.target.value)}
+            onKeyDown={onKeyDown}
+            placeholder="Search projects, clients, tech, people…"
+            className="flex-1 min-w-0 bg-transparent outline-none py-4 text-base md:text-lg placeholder:text-muted text-text"
           />
-          <button
-            onClick={onClose}
-            className="text-xs text-muted hover:text-text border border-border rounded px-2 py-1"
-            aria-label="Close search"
-          >
+          <button type="button" onClick={onClose} aria-label="Close search"
+            className="text-xs text-muted hover:text-text border border-border rounded px-2 py-1.5">
             Esc
           </button>
         </div>
 
-        {q.trim() !== '' && (
-          <div className="max-w-[1400px] mx-auto px-6 md:px-12 pb-4">
-            {hits.length === 0 ? (
-              <div className="py-6 text-sm text-muted">No matches for &ldquo;{q}&rdquo;.</div>
-            ) : (
-              <ul className="py-2 max-h-[60vh] overflow-y-auto">
-                {hits.map((h, i) => (
-                  <li key={`${h.group}-${h.href}-${h.title}-${i}`}>
-                    <Link
-                      href={h.href}
-                      onClick={onClose}
-                      onMouseEnter={() => setActive(i)}
-                      className={`flex items-baseline gap-3 px-3 py-2.5 rounded-lg transition-colors ${
-                        i === active ? 'bg-pink/10' : 'hover:bg-surface'
-                      }`}
-                    >
-                      <span className={`text-[10px] uppercase tracking-wider w-20 shrink-0 ${
-                        i === active ? 'text-pink' : 'text-muted'
-                      }`}>{h.group}</span>
-                      <span className="font-medium text-text">{h.title}</span>
-                      {h.subtitle && (
-                        <span className="text-sm text-muted truncate">— {h.subtitle}</span>
-                      )}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
+        <p role="status" className="sr-only">
+          {typed ? `${hits.length} ${hits.length === 1 ? 'result' : 'results'}` : ''}
+        </p>
+
+        {!typed && (
+          <div className="p-4">
+            <p className="text-xs uppercase tracking-wider text-muted mb-3">Try</p>
+            <div className="flex flex-wrap gap-2">
+              {SUGGESTIONS.map(s => (
+                <button key={s} type="button" onClick={() => { type(s); inputRef.current?.focus(); }}
+                  className="px-3 py-1.5 rounded-full border border-border text-sm text-muted hover:text-text hover:border-pink/60">
+                  {s}
+                </button>
+              ))}
+            </div>
           </div>
         )}
+
+        {typed && hits.length === 0 && (
+          <div className="p-4 text-sm text-muted">
+            No matches for &ldquo;{q}&rdquo;.{' '}
+            <Link href="/portfolio" onClick={onClose} className="text-pink underline">Browse all projects</Link>
+            {' '}or{' '}
+            <Link href="/contact" onClick={onClose} className="text-pink underline">ask us about it</Link>.
+          </div>
+        )}
+
+        {partial && <p className="px-4 pt-3 text-xs text-muted">Nothing matches every word. Closest results:</p>}
+
+        <ul id={listId} role="listbox" aria-label="Search results" className="overflow-y-auto overscroll-contain px-2 py-2 empty:hidden">
+          {shown.map(({ doc, excerpt }, i) => (
+            <li key={doc.group + doc.href + doc.title} id={optionId(i)} role="option" aria-selected={i === active}>
+              <Link
+                href={doc.href}
+                tabIndex={-1}
+                onClick={onClose}
+                onMouseMove={() => setActive(i)}
+                className={`flex items-center gap-3 px-2 py-2 rounded-lg ${i === active ? 'bg-pink/15' : ''}`}
+              >
+                <span className="w-14 h-10 shrink-0 rounded-md overflow-hidden bg-surface border border-border">
+                  {doc.image && <img src={mediaUrl(doc.image, 160)} alt="" loading="lazy" className="w-full h-full object-cover" />}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium text-text truncate">{doc.title}</span>
+                  <span className="block text-xs text-muted truncate">{excerpt ?? doc.subtitle}</span>
+                </span>
+                <span className={`hidden sm:block text-[10px] uppercase tracking-wider shrink-0 ${i === active ? 'text-pink' : 'text-muted'}`}>
+                  {doc.group}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        {projectCount > 0 && (
+          <Link href={`/portfolio?q=${encodeURIComponent(q.trim())}`} onClick={onClose}
+            className="block border-t border-border px-4 py-3 text-sm text-pink hover:underline">
+            See {projectCount === 1 ? 'the matching project' : `all ${projectCount} matching projects`} in the portfolio &rarr;
+          </Link>
+        )}
       </div>
-    </div>
+    </dialog>
   );
 }

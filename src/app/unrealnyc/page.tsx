@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import RevealBox from '@/components/RevealBox';
 import PhotoMarquee from '@/components/PhotoMarquee';
+import SmartImage from '@/components/SmartImage';
 import PastEventsGrid from '@/components/PastEventsGrid';
 
 export const metadata: Metadata = {
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
     'Unreal NYC is the New York City community for Unreal Engine creators. Lead organizer: Agile Lens. 1,400+ members. Monthly meetups across games, animation, film, broadcast, and live events.',
 };
 
-const NEXT_EVENT = {
+const FEATURED_EVENT = {
   title: 'NY Tech Week Demo Day',
   hostedBy: 'Hosted by Epic Games',
   date: 'Thursday, June 4, 2026',
@@ -118,7 +119,7 @@ const FOLLOW_LINKS = [
 
 export default function UnrealNYCPage() {
   return (
-    <div className="relative">
+    <div className="relative overflow-x-clip">
       {/* Pink glow backdrop */}
       <div className="pink-glow absolute -top-20 -right-40 hidden md:block" aria-hidden="true" />
 
@@ -141,7 +142,7 @@ export default function UnrealNYCPage() {
                 href="#next-event"
                 className="btn-gradient px-6 py-3 rounded-full text-sm font-semibold text-white"
               >
-                Next event &rarr;
+                Featured event &rarr;
               </a>
               <a
                 href="https://discord.gg/9A9NdW6DDA"
@@ -172,9 +173,11 @@ export default function UnrealNYCPage() {
 
           <RevealBox variant="reveal-scale" className="relative">
             <div className="aspect-[16/10] rounded-2xl overflow-hidden border border-border bg-surface flex items-center justify-center">
-              <img
+              <SmartImage
                 src="/unrealnyc/05.webp"
                 alt="Unreal NYC"
+                sizes="(min-width: 768px) 560px, 90vw"
+                priority
                 className="w-full h-full object-contain"
               />
             </div>
@@ -215,50 +218,50 @@ export default function UnrealNYCPage() {
             </p>
             <p className="text-sm">
               Per Epic Games&apos; guidance, we&apos;ve consolidated active organizing onto the official{' '}
-              <a className="text-pink hover:underline" href="https://communities.unrealengine.com/new-york/" target="_blank" rel="noopener noreferrer">Unreal Communities chapter</a>{' '}
+              <a className="text-pink underline" href="https://communities.unrealengine.com/new-york/" target="_blank" rel="noopener noreferrer">Unreal Communities chapter</a>{' '}
               and our{' '}
-              <a className="text-pink hover:underline" href="https://discord.gg/9A9NdW6DDA" target="_blank" rel="noopener noreferrer">Discord</a>.
+              <a className="text-pink underline" href="https://discord.gg/9A9NdW6DDA" target="_blank" rel="noopener noreferrer">Discord</a>.
               The Meetup archive remains live as a record of past gatherings.
             </p>
           </div>
         </RevealBox>
       </section>
 
-      {/* NEXT EVENT */}
+      {/* FEATURED EVENT */}
       <section id="next-event" className="max-w-7xl mx-auto px-6 py-16 scroll-mt-24">
         <RevealBox>
-          <div className="text-xs uppercase tracking-wider text-pink font-semibold mb-3">Next up</div>
-          <h2 className="text-3xl md:text-5xl font-black mb-8">{NEXT_EVENT.title}</h2>
+          <div className="text-xs uppercase tracking-wider text-pink font-semibold mb-3">Past event</div>
+          <h2 className="text-3xl md:text-5xl font-black mb-8">{FEATURED_EVENT.title}</h2>
           <div className="rounded-2xl border border-border bg-surface p-8 md:p-12 grid md:grid-cols-[1.5fr_1fr] gap-10">
             <div>
-              <div className="text-xs uppercase tracking-wider text-muted mb-2">{NEXT_EVENT.hostedBy}</div>
-              <div className="text-2xl md:text-3xl font-bold mb-1">{NEXT_EVENT.date}</div>
-              <div className="text-muted mb-6">{NEXT_EVENT.time}</div>
+              <div className="text-xs uppercase tracking-wider text-muted mb-2">{FEATURED_EVENT.hostedBy}</div>
+              <div className="text-2xl md:text-3xl font-bold mb-1">{FEATURED_EVENT.date}</div>
+              <div className="text-muted mb-6">{FEATURED_EVENT.time}</div>
               <div className="text-sm text-muted mb-6">
                 <div className="text-xs uppercase tracking-wider mb-1">Venue</div>
-                <div className="text-text font-medium">{NEXT_EVENT.venue}</div>
+                <div className="text-text font-medium">{FEATURED_EVENT.venue}</div>
               </div>
-              <p className="text-muted leading-relaxed">{NEXT_EVENT.blurb}</p>
+              <p className="text-muted leading-relaxed">{FEATURED_EVENT.blurb}</p>
             </div>
             <div className="flex flex-col gap-3 md:justify-center">
               <a
-                href={NEXT_EVENT.rsvpUe}
+                href={FEATURED_EVENT.rsvpUe}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-gradient px-6 py-3 rounded-full text-sm font-semibold text-white text-center"
               >
-                RSVP on Unreal Communities
+                View on Unreal Communities
               </a>
               <a
-                href={NEXT_EVENT.rsvpPartiful}
+                href={FEATURED_EVENT.rsvpPartiful}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-6 py-3 rounded-full text-sm font-semibold border border-border text-text hover:border-pink/60 transition-colors text-center"
               >
-                RSVP on Partiful
+                View on Partiful
               </a>
               <p className="text-xs text-muted text-center mt-1">
-                Approval required. Both links go to the same event.
+                Both links go to the June 2026 event.
               </p>
             </div>
           </div>
@@ -327,7 +330,7 @@ export default function UnrealNYCPage() {
           <p className="text-muted mb-10">
             A snapshot of recent meetups. Recordings of select talks live on the{' '}
             <a
-              className="text-pink hover:underline"
+              className="text-pink underline"
               href="https://www.youtube.com/playlist?list=PLpC5Swh5jFZK-EafIStqWIu5SEOcj5d0i"
               target="_blank"
               rel="noopener noreferrer"

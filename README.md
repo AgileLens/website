@@ -105,9 +105,12 @@ npm run dev        # starts dev server at http://localhost:3000
 ### Build
 
 ```bash
+npm test           # offline content and component tests (Node 26)
 npm run build      # static export to /out
 npm run start      # preview the production build locally
 ```
+
+Production builds use webpack so PostCSS can run in a sandbox that denies local socket binding.
 
 Because `output: 'export'` is set in `next.config.ts`, the build produces a fully static site in `/out` — no server runtime required.
 
@@ -118,7 +121,7 @@ Because `output: 'export'` is set in `next.config.ts`, the build produces a full
 1. **Run `npm install && npm run dev` and open `http://localhost:3000`** — the Agile Lens homepage loads with hero, services, portfolio preview, and team sections; no credentials needed.
 2. **Navigate to `/portfolio`** — real client projects organized by category (Architecture, Entertainment, Marketing, R&D) with filterable tabs.
 3. **Open `src/` and edit the hero headline copy in the home page component** — Next.js HMR reflects the change instantly in the browser without a full reload.
-4. **Run `npm run build`** — Next.js produces a fully static export in `/out`; open `out/index.html` directly in a browser to verify it works with no server.
+4. **Run `npm run build`** — Next.js produces a fully static export in `/out`; run `npm start` to preview clean URLs and root-relative assets.
 5. **Push to `main`** — Vercel auto-deploys; check [agilelens.com](https://agilelens.com) within ~90 seconds to see the live update.
 
 ## Deployment
@@ -140,6 +143,34 @@ To add a new project:
 2. Update the `projects` array in `src/data/projects.ts`.
 3. Drop a hero image into `public/portfolio/` and add it to the `imageMap` at the top of `projects.ts`.
 4. If the project has multiple gallery images, add them to the `images` array on the project entry.
+
+---
+
+## Images and video
+
+Add originals to `public/` as before. `scripts/optimize-media.mjs` runs before
+`dev`, `build` and `test` and writes resized WebP copies to `public/_media/`
+(not committed; originals are never changed). Components show images with
+`SmartImage`, which picks the right size.
+
+For an animated GIF over 1 MB, commit an MP4 with the same name beside it. The
+site plays the video instead, and a test fails without it:
+
+```bash
+ffmpeg -i 02.gif -an -c:v libx264 -crf 26 -pix_fmt yuv420p \
+  -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -movflags +faststart 02.mp4
+```
+
+If the GIF has transparency, lay it over the page color (`#101011`) first, or
+the video will show white there.
+
+## Search
+
+The header search (also `/` or Ctrl/Cmd+K) and the portfolio search box share
+`src/lib/search.ts`. Spelling variants and alternate names ("theatre",
+"Vision Pro", "motion capture") are listed in `ALIASES` there. Projects,
+products and team members are indexed automatically; standalone pages are
+listed in `src/lib/site-index.ts`.
 
 ---
 

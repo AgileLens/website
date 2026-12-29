@@ -7,7 +7,7 @@
 <meta name="description" content="Multiuser colocated PCVR for any venue. Agile Lens Holodeck Anywhere product deck.">
 <meta property="og:title" content="Holodeck Anywhere — Agile Lens">
 <meta property="og:description" content="Multiuser colocated PCVR for any venue. Photoreal. Wireless. Proven.">
-<meta property="og:image" content="https://ibrews.github.io/spatial-deck/social.png">
+<meta property="og:image" content="https://www.agilelens.com/portfolio/four-seasons-lake-austin/01.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -37,7 +37,7 @@ const SECTIONS = [
         img:'/portfolio/four-seasons-lake-austin/01.jpg',
         bullets:['"What the team has built is a time machine." \u2014 Jonathan Coon, CEO, Impossible Ventures', 'Multiple photorealistic environments: Portal Lounge, Sports Bar, Penthouse, Boathouse', 'Operational at scale \u2014 7 tours per day, guest management and staff training included'] },
       { title:'NYC Holodeck & Manhattan Pop-Up', subtitle:'Permanent venue + on-demand deployment',
-        img:'/portfolio/ny-57th-street-holodeck-popup/01.jpg',
+        img:'/portfolio/four-seasons-lake-austin-nyc-vr-experience-pop-up/01.jpg',
         bullets:['"So ambitious no single hardware provider has been able to make everything work... And yet, it does work." \u2014 Ian Hamilton, Editor-in-Chief, UploadVR', 'Permanent NYC venue for luxury real estate tours (DBOX partnership)', '57th Street Manhattan pop-up \u2014 deployable in weeks'] },
     ] },
   { year: 'CH 3', accent: 'rose',
@@ -47,7 +47,7 @@ const SECTIONS = [
         img:'/portfolio/four-seasons-lake-austin/05.jpg',
         bullets:['Permanent installations for hotels, resorts, and luxury venues', 'A turnkey amenity that drives bookings, press coverage, and word of mouth', 'Operational playbooks, staff training, and ongoing technical support included'] },
       { title:'Real Estate Pre-Sales', subtitle:'Walk properties that haven\u2019t been built yet',
-        img:'/portfolio/ny-dbox-holodeck/04.jpg',
+        img:'/portfolio/ny-dbox-space/04.jpg',
         bullets:['Put buyers inside photorealistic renderings of unbuilt properties \u2014 at full scale', 'Proven to accelerate pre-construction sales and reduce change-order costs', 'Compatible with architectural data from Unreal Engine, Datasmith, and standard CAD pipelines'] },
     ] },
 ];
@@ -404,6 +404,7 @@ deck.appendChild(bon);allSlides.push(bon);
   async function init(){
     if(running)return;
     const THREE=await import('three');
+    if(running || !bon.classList.contains('active'))return;
     scene=new THREE.Scene();
     camera=new THREE.PerspectiveCamera(40,1,0.1,100);
     camera.position.set(0,0,8);
@@ -482,11 +483,17 @@ deck.appendChild(bon);allSlides.push(bon);
     if(scene){scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});scene=null;}
     group=null;camera=null;
   }
-  new MutationObserver(()=>{
-    if(bon.classList.contains('active')){setTimeout(init,400);}
-    else if(running){dispose();}
-  }).observe(bon,{attributes:true,attributeFilter:['class']});
-  if(bon.classList.contains('active'))setTimeout(init,400);
+  let startTimer;
+  function syncBonusSlide(){
+    clearTimeout(startTimer);
+    if(bon.classList.contains('active')){
+      startTimer=setTimeout(()=>init().catch(error=>console.warn('Monocle unavailable',error)),400);
+    }else if(running){
+      dispose();
+    }
+  }
+  new MutationObserver(syncBonusSlide).observe(bon,{attributes:true,attributeFilter:['class']});
+  syncBonusSlide();
 })();
 
 // Map
